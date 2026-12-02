@@ -443,6 +443,7 @@ if (X1.inx1.contains(p)) {
 /*     */  @EventHandler(priority = EventPriority.HIGHEST)
 public void onLeave(PlayerQuitEvent e) {
     Player p = e.getPlayer();
+    Join.cancelPendingLeave(p);
     String name = p.getName();
 
     if (!Join.game.contains(name)) {
