@@ -84,6 +84,8 @@ Cooldown.remove(p);
 /*  77 */       me.RafaelAulerDeMeloAraujo.SpecialAbility.Cooldown.remove(p);
 /*  78 */       Deshfire.cooldownm.remove(p);
 /*  79 */       Deshfire.armadura.remove(p.getName());
+me.RafaelAulerDeMeloAraujo.X1.X1.disconnect(p);
+me.RafaelAulerDeMeloAraujo.X1.Sumo.disconnect(p);
 Gladiator.cancelForReset(p);
 /*  82 */       org.bukkit.World w = org.bukkit.Bukkit.getServer().getWorld(Main.plugin.getConfig().getString("Spawn.World"));
 /*  83 */       x = Main.plugin.getConfig().getDouble("Spawn.X");
