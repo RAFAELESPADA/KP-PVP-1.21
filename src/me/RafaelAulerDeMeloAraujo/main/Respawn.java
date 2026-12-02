@@ -75,6 +75,7 @@ public class Respawn implements Listener {
 					);
 
 					Main.getFolia().getScheduler().runAtEntityLater(p, () -> {
+                        if (!p.isOnline() || !Join.game.contains(p.getName()) || (!X1.participating(p) && !me.RafaelAulerDeMeloAraujo.X1.Sumo.participating(p))) return;
 
 					    p.getInventory().setArmorContents(null);
 
