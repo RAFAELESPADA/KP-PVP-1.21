@@ -16,6 +16,7 @@ jobs:
       - name: Compile and run standalone regression tests
         run: |
           mkdir -p build/source-checks
-          javac --release 21 -d build/source-checks src/me/RafaelAulerDeMeloAraujo/Listeners/BuildVersion.java src/me/RafaelAulerDeMeloAraujo/SpecialAbility/CooldownRegistry.java src/me/RafaelAulerDeMeloAraujo/main/ShopCatalog.java tests/BuildVersionTest.java tests/ModernizationTest.java
+          javac --release 21 -d build/source-checks src/me/RafaelAulerDeMeloAraujo/Listeners/BuildVersion.java src/me/RafaelAulerDeMeloAraujo/SpecialAbility/CooldownRegistry.java src/me/RafaelAulerDeMeloAraujo/main/ShopCatalog.java tests/BuildVersionTest.java tests/ModernizationTest.java src/me/RafaelAulerDeMeloAraujo/SpecialAbility/AbilityRegistry.java tests/AbilityRegistryTest.java
           java -cp build/source-checks BuildVersionTest
           java -cp build/source-checks ModernizationTest
+          java -cp build/source-checks AbilityRegistryTest
