@@ -1,0 +1,40 @@
+name: Resolve public Maven dependencies
+on:
+  push:
+    paths:
+      - build.gradle
+      - settings.gradle
+      - .github/workflows/public-dependencies.yml
+  pull_request:
+    paths:
+      - build.gradle
+      - settings.gradle
+      - .github/workflows/public-dependencies.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Resolve public APIs from Maven
+        run: gradle --no-daemon --stacktrace resolvePublicDependencies
+      - name: Record resolved dependency hashes
+        run: |
+          cd build/public-dependencies
+          sha256sum *.jar > SHA256SUMS
+      - name: Upload dependency manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-dependencies-manifest
+          path: build/public-dependencies/SHA256SUMS
+          if-no-files-found: error
