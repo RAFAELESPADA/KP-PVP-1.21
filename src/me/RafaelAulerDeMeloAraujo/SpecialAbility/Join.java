@@ -229,9 +229,8 @@ if (sender instanceof Player soundPlayer) NewKitMenu.playSound(soundPlayer, Main
 	/*  77 */       me.RafaelAulerDeMeloAraujo.SpecialAbility.Cooldown.remove(p);
 	/*  78 */       Deshfire.cooldownm.remove(p);
 	/*  79 */       Deshfire.armadura.remove(p.getName());
-	/*  80 */       Gladiator.lutando.remove(p.getName());
+Gladiator.cancelForReset(p);
 	Cooldown.remove(p);
-	/*  81 */       Gladiator.gladgladiator.remove(p.getName());
 	/*  82 */       org.bukkit.World w = org.bukkit.Bukkit.getServer().getWorld(Main.plugin.getConfig().getString("Spawn.World"));
 	/*  83 */       double x = Main.plugin.getConfig().getDouble("Spawn.X");
 	/*  84 */       double y = Main.plugin.getConfig().getDouble("Spawn.Y");
@@ -720,6 +719,9 @@ public static void clearSavedState(String name, boolean keepLocation) {
 
 public static void clearKitPvPState(Player p) {
     cancelPendingLeave(p);
+    X1.disconnect(p);
+    me.RafaelAulerDeMeloAraujo.X1.Sumo.disconnect(p);
+    Gladiator.cancelForReset(p);
     String name = p.getName();
 
     Habilidade.removeAbility(p);
