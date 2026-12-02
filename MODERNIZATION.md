@@ -62,3 +62,13 @@ Additional staging checks: repeated click/drag/shift-click on shop, Wasp vs Monk
 - CI adds independent AbilityRegistryTest. This tests state transitions only, not Bukkit event behavior.
 
 Remaining validation: full plugin build with exact external dependencies; testing kit selection, death, respawn, kit change, protected regions, NPC targets, flight/armor restoration, cross-world teleport and overlapping freezes in Paper. Folia cross-region behavior is not certified. Other legacy ability state and delayed equipment changes still need review. The old public internal state fields removed in this pass may affect third-party extensions that referenced them directly.
+
+## Fourth modernization pass
+
+- Local UUID-based pending return journal records destination after normal disconnect restoration and when shutdown return teleport fails. The journal is read on subsequent login and deleted only after successful teleport. Atomic rename is attempted; filesystems without support fall back to replacement. This is not a full crash-safe inventory transaction; no inventory is serialized to disk by this change.
+- Explicit exit, world-change exit and exit-item interactions share the existing guarded leave flow. Kicks are handled through actual disconnect events instead of destructive early kick callbacks.
+- Centralized null-safe KPCore statistics access and removed redundant KDR lookups from the Discord stats command. SQL read failures now return a temporary unavailable message. No database schema migration, distributed transaction or connection pool change is claimed.
+- Sonic and Deshfire use a shared dash activation service. A conditional activation token protects later sessions against stale armor restoration; original armor is cloned rather than replaced by hard-coded iron armor. Protected zones and invalid targets are skipped. Sonic selection now verifies its permission.
+- SessionPersistenceTest checks local journal round-trip, replacement, deletion, malformed inputs and activation token isolation.
+
+Still required: full plugin build, database integration and multiplayer tests, crash-safe inventory recovery, and cross-region Folia certification. The return journal records local world UUIDs, not cross-server routes. WorldGuard, exact dependency versions, and combat event behavior must be validated in staging.
