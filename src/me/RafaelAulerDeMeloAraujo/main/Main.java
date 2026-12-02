@@ -570,19 +570,16 @@ getCommand("kpwarp").setExecutor(new Warp());
 getCommand("kghast").setExecutor(new GhastKIT(this));
 getCommand("kpsetwarp").setExecutor(new Warp());
 this.pm.registerEvents(new ClickTest(), this);
-this.pm.registerEvents(trainingArea, this);
     
     getCommand("set1v1").setExecutor(new SetX1());
-UpdateUtil updateChecker = new UpdateUtil(this, true);
-switch (updateChecker.check()) {
-    case OUT_OF_DATE:
-        getLogger().info("An update for KP-PVP (" + updateChecker.getNewVersion() + ") was found. Please update at: https://www.spigotmc.org/resources/kp-pvp-the-ultimate-kitpvp-plugin.50969/");
-        break;
-    case UP_TO_DATE:
-    	getLogger().info("You are on latest version");
-    default:
-        break;
-}
+UpdateUtil updateChecker = new UpdateUtil(this, getConfig().getBoolean("CheckUpdates", true));
+getFolia().getScheduler().runAsync(task -> {
+    switch (updateChecker.check()) {
+        case OUT_OF_DATE -> getLogger().info("KP-PVP update available: BUILD-" + (int) updateChecker.getNewVersion());
+        case UP_TO_DATE -> getLogger().info("KP-PVP is up to date.");
+        default -> { }
+    }
+});
   }
   
 private void startUpdating() {
@@ -669,7 +666,6 @@ this.pm.registerEvents(new Protection(), this);
 
 }
     
-/* 293 *
   @EventHandler
   public void playerKill(EntityDeathEvent evt)
   {
