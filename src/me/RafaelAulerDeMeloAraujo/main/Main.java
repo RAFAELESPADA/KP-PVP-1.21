@@ -773,10 +773,15 @@ public void onDisable() {
         try {
             Location destination = Join.saveworld.get(name);
             Join.clearKitPvPState(player);
-            if (destination != null && destination.getWorld() != null) {
-                player.teleport(destination);
-            }
+            boolean returned = destination != null && destination.getWorld() != null && player.teleport(destination);
             Join.restoreSavedState(player, name);
+            if (!returned && destination != null && destination.getWorld() != null) {
+                try {
+                    me.RafaelAulerDeMeloAraujo.session.ReturnLocations.save(player.getUniqueId(), destination);
+                } catch (IOException ex) {
+                    getLogger().log(java.util.logging.Level.WARNING, "Could not persist pending return for " + player.getUniqueId(), ex);
+                }
+            }
             Join.clearSavedState(name, false);
             player.sendMessage(ChatColor.RED + "KitPvP has been disabled.");
         } catch (RuntimeException ex) {
