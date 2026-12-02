@@ -30,6 +30,13 @@ public final class Phantom implements Listener {
         if (previous.allowFlight() && previous.flying()) player.setFlying(true);
     }
 
+    public static void finishFlightOnQuit(Player player) {
+        Flight previous = flights.get(player.getUniqueId());
+        if (previous == null) return;
+        player.getInventory().setArmorContents(Join.copyItems(previous.armor()));
+        clearFlight(player);
+    }
+
     @EventHandler
     public void aogigante(PlayerInteractEvent event) {
         Player player = event.getPlayer();
