@@ -134,7 +134,7 @@ if (Cooldown.add(p)) {
 }, 60L);
 /*     */       
 /* 136 */              Main.getFolia().getScheduler().runAtEntityLater(p, () -> { 
-        Cooldown.remove(p);
+        if (!p.isOnline() || !Habilidade.is(p, "Deshfire") || Cooldown.add(p)) return;
 
         p.sendMessage(
             Main.messages.getString("DeshFireCooldownEnd")
