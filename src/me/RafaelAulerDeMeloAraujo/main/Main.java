@@ -319,6 +319,7 @@ Bukkit.getConsoleSender().sendMessage("§e[KP-PVP] §aTopKills setupped sucessuf
 Bukkit.getConsoleSender().sendMessage("§e[KP-PVP] §aStorage: " + WaveBukkit.storage.getName());
 Bukkit.getConsoleSender().sendMessage("§e[KP-PVP] §chttps://www.spigotmc.org/resources/kp-pvp-the-ultimate-kitpvp-plugin.50969/");
 Bukkit.getConsoleSender().sendMessage("§e[KP-PVP] §2Your version is: §e" + Main.getInstance().getDescription().getVersion());
+getFolia().getScheduler().runTimer(task -> Cooldown.pruneExpired(), 1200L, 1200L);
 startDiscordIntegration();
 }
 
@@ -732,6 +733,7 @@ public static FileConfiguration kits = YamlConfiguration.loadConfiguration(kitsf
 @Override
 public void onDisable() {
     stopDiscordIntegration();
+    Cooldown.clearAll();
 
     if (trainingArea != null) {
         try {
