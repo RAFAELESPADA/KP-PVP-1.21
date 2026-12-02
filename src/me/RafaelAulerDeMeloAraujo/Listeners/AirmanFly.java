@@ -36,7 +36,7 @@ import me.RafaelAulerDeMeloAraujo.SpecialAbility.NewKitMenu;
 /* 37 */     final Player p = e.getPlayer();
 /* 38 */     Action a = e.getAction();
 /* 39 */     if (((a.equals(Action.RIGHT_CLICK_AIR)) || (a.equals(Action.RIGHT_CLICK_BLOCK))) && (p.getItemInHand().getType() == Material.FEATHER) && (!this.FlyCooldown.contains(p)) && 
-/* 40 */       (Habilidade.getAbility(p) == "Airman")) {
+/* 40 */       (Habilidade.is(p, "Airman"))) {
 /* 41 */       if (Cooldown.add(p)) {
 /* 42 */         API.MensagemCooldown(p);
 /* 43 */         return;
