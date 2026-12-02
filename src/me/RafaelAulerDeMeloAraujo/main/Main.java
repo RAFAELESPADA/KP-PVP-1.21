@@ -364,60 +364,32 @@ private void migrateSound(String key, String legacy, String modern) {
         getConfig().set(path, modern);
     }
 }
+private static boolean leaderboardRegistered;
 public static void handleTopPlayers(Location location) {
-	Plugin lb = Bukkit.getPluginManager().getPlugin("ajLeaderboards");
-	if (lb == null || !lb.isEnabled() || !(lb instanceof LeaderboardPlugin)) {
-		Bukkit.getLogger().severe("AjLeaderBoards not found! TopKills will not work.");
-		return;
-	}
-	Plugin dc = Bukkit.getPluginManager().getPlugin("DecentHolograms");
-	if (dc == null || !dc.isEnabled()) {
-		Bukkit.getLogger().severe("DecentHolograms not found! TopKills will not work.");
-		return;
-	}
-	LeaderboardPlugin ajlb = (LeaderboardPlugin) lb;
-	if (!ajlb.getCache().createBoard("kp-pvp_player_kills")) {
-		Bukkit.getLogger().severe("[KP-PVP] TopKills Creation Failed. Aborting");
-		return;
-	}
-		
-		String header = "§e§lTop 15 players §a(KILLS)";	
-			List<String> lines = Arrays.asList(header,
-				"§61"  + "* " + "§e" + "%ajlb_lb_kp-pvp_player_kills_1_alltime_name%" +
-				" §fKills: §6" + "%ajlb_lb_kp-pvp_player_kills_1_alltime_value%", "§62" + "* " + "§e" + "%ajlb_lb_kp-pvp_player_kills_2_alltime_name%" +
-						" §fKills: §6" + "%ajlb_lb_kp-pvp_player_kills_2_alltime_value%", "§63" + "* " + "§e" + "%ajlb_lb_kp-pvp_player_kills_3_alltime_name%" +
-								" §fKills: §6" + "%ajlb_lb_kp-pvp_player_kills_3_alltime_value%", "§64" + "* " + "§e" + "%ajlb_lb_kp-pvp_player_kills_4_alltime_name%" +
-										" §fKills: §6" + "%ajlb_lb_kp-pvp_player_kills_4_alltime_value%", "§65" + "* " + "§e" + "%ajlb_lb_kp-pvp_player_kills_5_alltime_name%" +
-												" §fKills: §6" + "%ajlb_lb_kp-pvp_player_kills_5_alltime_value%", "§66" + "* " + "§e" + "%ajlb_lb_kp-pvp_player_kills_6_alltime_name%" +
-														" §fKills: §6" + "%ajlb_lb_kp-pvp_player_kills_6_alltime_value%", "§67" + "* " + "§e" + "%ajlb_lb_kp-pvp_player_kills_7_alltime_name%" +
-																" §fKills: §6" + "%ajlb_lb_kp-pvp_player_kills_7_alltime_value%", "§68" + "* " + "§e" + "%ajlb_lb_kp-pvp_player_kills_8_alltime_name%" +
-																		" §fKills: §6" + "%ajlb_lb_kp-pvp_player_kills_8_alltime_value%", "§69" + "* " + "§e" + "%ajlb_lb_kp-pvp_player_kills_9_alltime_name%" +
-																				" §fKills: §6" + "%ajlb_lb_kp-pvp_player_kills_9_alltime_value%", "§610" + "* " + "§e" + "%ajlb_lb_kp-pvp_player_kills_10_alltime_name%" +
-																						" §fKills: §6" + "%ajlb_lb_kp-pvp_player_kills_10_alltime_value%", "§611" + "* " + "§e" + "%ajlb_lb_kp-pvp_player_kills_11_alltime_name%" +
-																								" §fKills: §6" + "%ajlb_lb_kp-pvp_player_kills_11_alltime_value%", "§612" + "* " + "§e" + "%ajlb_lb_kp-pvp_player_kills_12_alltime_name%" +
-																										" §fKills: §6" + "%ajlb_lb_kp-pvp_player_kills_12_alltime_value%", "§613" + "* " + "§e" + "%ajlb_lb_kp-pvp_player_kills_13_alltime_name%" +
-																												" §fKills: §6" + "%ajlb_lb_kp-pvp_player_kills_13_alltime_value%", "§614" + "* " + "§e" + "%ajlb_lb_kp-pvp_player_kills_14_alltime_name%" +
-																														" §fKills: §6" + "%ajlb_lb_kp-pvp_player_kills_14_alltime_value%", "§615" + "* " + "§e" + "%ajlb_lb_kp-pvp_player_kills_15_alltime_name%" +
-																																" §fKills: §6" + "%ajlb_lb_kp-pvp_player_kills_15_alltime_value%");
-		
-		
-			
-		Hologram hologram = DHAPI.getHologram("topkills");
-		if (hologram == null) {
-			 Bukkit.getConsoleSender().sendMessage("[KP-PVP] Creating hologram...");
-		 Hologram holo = DHAPI.createHologram("topkills", location, true, lines);
-	 holo.updateAll();
-		}
-		for (Player p : Bukkit.getOnlinePlayers()) {
-			if (p.hasPermission("ajleaderboards.dontupdate.kp-pvp_player_kills") && !Main.getInstance().getConfig().getBoolean("disable-negation-of-ajleaderboards-no-update-permission")) {
-		        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "lp user " + p.getName() + " permission set ajleaderboards.dontupdate.kp-pvp_player_kills false");
-			}
-		}
-		
-			DHAPI.updateHologram("topkills");
+    Plugin lb = Bukkit.getPluginManager().getPlugin("ajLeaderboards");
+    Plugin dc = Bukkit.getPluginManager().getPlugin("DecentHolograms");
+    if (!(lb instanceof LeaderboardPlugin ajlb) || !lb.isEnabled() || dc == null || !dc.isEnabled()
+            || location == null || location.getWorld() == null) return;
+    String board = "kp-pvp_player_kills";
+    if (!leaderboardRegistered) {
+        // A pre-existing board is valid too. Do not abort future hologram updates.
+        ajlb.getCache().createBoard(board);
+        leaderboardRegistered = true;
+    }
+    List<String> lines = new java.util.ArrayList<>();
+    lines.add("§e§lTop 15 players §a(KILLS)");
+    for (int rank=1; rank<=15; rank++) {
+        String placeholder = "%ajlb_lb_" + board + "_" + rank + "_alltime_";
+        lines.add("§6"+rank+"* §e"+placeholder+"name% §fKills: §6"+placeholder+"value%");
+    }
+    Hologram hologram = DHAPI.getHologram("topkills");
+    if (hologram == null) {
+        DHAPI.createHologram("topkills",location,true,lines).updateAll();
+    } else {
+        DHAPI.updateHologram("topkills");
+    }
+    // Permission exclusions belong to the administrator; never overwrite them from a refresh task.
 }
-
-			
 
 public TrainingArea getTrainingArea() {
     return trainingArea;
