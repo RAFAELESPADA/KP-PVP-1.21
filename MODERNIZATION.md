@@ -37,3 +37,14 @@ GitHub Actions runs this check. It does not substitute for a complete build, cov
 Before merging or installing, compile with the exact deployment libraries and run a staging server with at least two players. Back up the data folder and database. Check startup with Discord disabled, invalid token and valid token; kit selection and cooldowns; Gladiator/Sumo/1v1; death/respawn; inventory and effects restoration; economy and stats; training edits/reset with zero players and shutdown; reload/disable; and optional integrations. Verify network and database thread safety. Do not treat the standalone checks as proof of full compatibility.
 
 Further work: modularize gameplay services, eliminate shared mutable static state and duplicated command logic, add reproducible pinned dependencies and full CI compilation, migrate database operations to explicit repositories, and create integration tests for the entire match lifecycle. No full plugin compilation or gameplay certification has been performed in this branch.
+
+## Second modernization pass
+
+- ShopCatalog centralizes 42 existing visible kits. Prices follow the previous GUI (Milkman 8000, Switcher 6500, Monk 6000); previous inconsistent debit paths and duplicate material handlers are removed. The old hidden Freezer handler was not a visible catalog entry and is not exposed by clicking arbitrary items.
+- Shop clicks are cancelled for both inventories and drags are blocked. Purchase requires an active session, a positive debit, a permission grant, and an attempted refund on explicit grant failure. An ambiguous provider exception is logged for manual reconciliation.
+- Coins validates amounts, guards integer overflow and missing accounts, checks Vault transaction responses and attempts compensation on failed transfer credit. Persistence is still provided by KPCore/Vault; local synchronization is not a distributed database transaction. Atomic cross-server persistence and crash recovery require changes in KPCore and provider integration.
+- Cooldowns use UUIDs and monotonic deadlines with central expiry pruning rather than a delayed removal task per activation.
+- Duplicate asynchronous leave attempts are suppressed and stale callbacks are invalidated on quit. Spawn validation and console argument handling were hardened. Full session persistence across restarts and all async join/leave races still require integration testing.
+- CI now compiles and runs BuildVersionTest and ModernizationTest without server dependencies. Full plugin compilation remains separate.
+
+Additional staging checks: repeated click/drag/shift-click on shop, Wasp vs Monk, disabled kits, denied permissions, insufficient coins, failed credit/refund, two concurrent sessions, disconnect during teleport, console commands, cooldown renewal/expiry, and database reconnect.
