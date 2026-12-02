@@ -34,62 +34,56 @@ import org.bukkit.ChatColor;
 /*  39 */     plugin = main;
 /*     */   }
 /*     */   
-/*  42 */   public static HashMap<String, Long> cooldownbk = new HashMap();
-/*  43 */   public static HashMap<Player, Player> a = new HashMap();
-/*     */   
-/*     */   @EventHandler
-/*     */   public void dano(EntityDamageByEntityEvent e)
-/*     */   {
-/*  48 */     if (((e.getDamager() instanceof Player)) && ((e.getEntity() instanceof Player)))
-/*     */     {
-/*  50 */       Player p = (Player)e.getDamager();
-/*  51 */       Player p2 = (Player)e.getEntity();
-/*  52 */       if (Habilidade.getAbility(p) == "Ninja") {
-/*  53 */         a.put(p, p2);
-/*  54 */         return;
-/*     */       }
-/*     */     }
-/*     */   }
-/*     */   
-/*     */   @EventHandler
-/*     */   public void shift(PlayerToggleSneakEvent e) {
-/*  61 */     final Player p = e.getPlayer();
-/*  62 */     Player p2 = (Player)a.get(p);
-/*  63 */     if (Habilidade.getAbility(p) == "Ninja") {
-	if (p2 == null) {
-	return;
-}
-/*  64 */       if (p2.isDead()) {
-/*  65 */         return;
-/*     */       }
-if (API.isInRegion(p2)) {
-	  p.sendMessage(ChatColor.RED + "The last player you hit is in a Protected zone!");
-	  return;
-}
-if (p2.getLocation().distance(p.getLocation()) > Main.kits.getDouble("NinjaErrorBlockNumber") && p2 != null) { 
-	p.sendMessage(API.NomeServer + Main.messages.getString("NinjaError").replace("&", "§"));
-	return;
-}   
-	/*  52 */       if ((!cooldownbk.containsKey(p.getName())) || (((Long)cooldownbk.get(p.getName())).longValue() <= System.currentTimeMillis() && p2 != null))
-	/*     */       {
-/*  71 */         ;
-/* 216 */           Main.getFolia().getScheduler().teleportAsync(p, p2.getLocation());
-p.sendMessage(Main.messages.getString("NinjaTeleport").replace("&", "§").replace("%player%", p2.getName()));
-/*  73 */         cooldownbk.put(p.getName(), Long.valueOf(System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(Main.kits.getLong("NinjaCooldown"))));
-Cooldown.add(p, Main.kits.getInt("NinjaCooldown"));
-/*  80 */         return;
-/*     */       }
-}
-}
+    private static final java.util.concurrent.ConcurrentMap<java.util.UUID, java.util.UUID> targets =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
+    public static void clearTarget(Player player) {
+        java.util.UUID id = player.getUniqueId();
+        targets.remove(id);
+        targets.entrySet().removeIf(entry -> entry.getValue().equals(id));
+    }
 
+    @EventHandler(ignoreCancelled = true)
+    public void dano(EntityDamageByEntityEvent event) {
+        if (event.getDamager() instanceof Player attacker && event.getEntity() instanceof Player victim
+                && Habilidade.is(attacker, "Ninja") && Join.game.contains(attacker.getName())
+                && Join.game.contains(victim.getName()) && !victim.hasMetadata("NPC")) {
+            targets.put(attacker.getUniqueId(), victim.getUniqueId());
+        }
+    }
 
+    @EventHandler(ignoreCancelled = true)
+    public void shift(PlayerToggleSneakEvent event) {
+        Player player = event.getPlayer();
+        if (!event.isSneaking() || !Habilidade.is(player, "Ninja")
+                || !Join.game.contains(player.getName())) return;
+        java.util.UUID targetId = targets.get(player.getUniqueId());
+        if (targetId == null) return;
+        Player target = org.bukkit.Bukkit.getPlayer(targetId);
+        if (target == null || target.isDead() || !Join.game.contains(target.getName())
+                || !player.getWorld().equals(target.getWorld())) return;
+        if (API.isInRegion(player) || API.isInRegion(target)) {
+            player.sendMessage("§cYou cannot use Ninja in a protected zone.");
+            return;
+        }
+        double range = Math.max(0, Main.kits.getDouble("NinjaErrorBlockNumber"));
+        if (player.getLocation().distanceSquared(target.getLocation()) > range * range) {
+            player.sendMessage(Main.messages.getString("NinjaError", "&cTarget is too far away.").replace('&', '§'));
+            return;
+        }
+        if (Cooldown.add(player)) {
+            API.MensagemCooldown(player);
+            return;
+        }
+        Cooldown.add(player, Main.kits.getInt("NinjaCooldown"));
+        Main.getFolia().getScheduler().teleportAsync(player, target.getLocation());
+        player.sendMessage(Main.messages.getString("NinjaTeleport", "&aTeleported to %player%.")
+                .replace('&', '§').replace("%player%", target.getName()));
+    }
 
-/*     */   
-/*     */   
 /*     */   public boolean onCommand(CommandSender sender, Command command, String cmd, String[] args)
 /*     */   {
-/*  89 */     Player p = (Player)sender;
+/*  89 */     if (!(sender instanceof Player p)) { sender.sendMessage("Only players can select kits."); return true; }
 /*  90 */     ItemStack dima = new ItemStack(Material.DIAMOND_SWORD);
 /*  91 */     ItemMeta souperaa = dima.getItemMeta();
 /*  92 */     souperaa.setDisplayName("§cSword");
