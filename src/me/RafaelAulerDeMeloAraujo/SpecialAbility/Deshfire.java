@@ -50,102 +50,11 @@
 /*     */   public static Main plugin;
 /*     */   
 /*     */   @EventHandler
-/*     */   public void DeshClick(PlayerInteractEvent event)
-/*     */   {
-/*  57 */     int fire = Integer.valueOf(6).intValue();
-/*     */     
-/*  59 */     final Player p = event.getPlayer();
-/*  60 */     if ((event.getPlayer().getItemInHand().getType() == Material.REDSTONE_BLOCK) && 
-/*  61 */       (Habilidade.getAbility(p).equalsIgnoreCase("Deshfire")))
-/*     */     {
-
-/*  63 */       if ((event.getAction() == Action.LEFT_CLICK_AIR) || 
-/*  64 */         (event.getAction() == Action.LEFT_CLICK_BLOCK) || 
-/*  65 */         (event.getAction() == Action.RIGHT_CLICK_BLOCK) || 
-/*  66 */         (event.getAction() == Action.RIGHT_CLICK_AIR)) {
-/*  67 */         event.setCancelled(true);
-/*     */       }
-if (Cooldown.add(p)) {
-    API.MensagemCooldown(p);
-    return;
+/*     */   public void DeshClick(PlayerInteractEvent event) {
+    DashAbility.use(event, "Deshfire", Material.REDSTONE_BLOCK, Color.RED, boost, false, "DeshFireCooldownEnd");
 }
 
-/*  74 */     Cooldown.add(p, Main.kits.getInt("DeshfireCooldown"));
-/*  75 */       fall.add(p.getName());
-/*  76 */       p.setVelocity(p.getEyeLocation().getDirection().multiply(this.boost).add(new Vector(0, 0, 0)));
-/*  77 */       p.getPlayer().getWorld().playEffect(p.getPlayer().getLocation(), Effect.SMOKE, 10, 0);
-/*  78 */       Location loc = p.getLocation();
-/*  79 */       for (Entity pertos : p.getNearbyEntities(8.0D, 8.0D, 8.0D)) {
-/*  80 */         if ((pertos instanceof Player))
-/*     */         {
-	if (!Habilidade.ContainsAbility((Player) pertos)) {
-	    continue;
-	}
-/*  82 */           Player perto = (Player)pertos;
-/*  83 */           ((Player)pertos).damage(Main.kits.getDouble("DeshfireDamage"));
-/*  84 */           pertos.setVelocity(new Vector(0.1D, 0.0D, 0.1D));
-/*  85 */           ((Player)pertos).setFireTicks(fire * 20);
-/*     */         }
-/*     */       }
-/*  88 */       ItemStack Capacete = new ItemStack(Material.LEATHER_HELMET);
-/*  89 */       LeatherArmorMeta kCapacete = (LeatherArmorMeta)Capacete.getItemMeta();
-/*  90 */       kCapacete.setColor(Color.RED);
-/*  91 */       Capacete.setItemMeta(kCapacete);
-/*  92 */       Capacete.addEnchantment(Enchantment.PROTECTION, 3);
-/*  93 */       ItemStack Peitoral = new ItemStack(Material.LEATHER_CHESTPLATE);
-/*  94 */       LeatherArmorMeta kPeitoral = (LeatherArmorMeta)Peitoral.getItemMeta();
-/*  95 */       kPeitoral.setColor(Color.RED);
-/*  96 */       Peitoral.setItemMeta(kPeitoral);
-/*  97 */       Peitoral.addEnchantment(Enchantment.PROTECTION, 3);
-/*  98 */       ItemStack Calss = new ItemStack(Material.LEATHER_LEGGINGS);
-/*  99 */       LeatherArmorMeta kCalss = (LeatherArmorMeta)Calss.getItemMeta();
-/* 100 */       kCalss.setColor(Color.RED);
-/* 101 */       Calss.setItemMeta(kCalss);
-/* 102 */       Calss.addEnchantment(Enchantment.PROTECTION, 3);
-/* 103 */       ItemStack Bota = new ItemStack(Material.LEATHER_BOOTS);
-/* 104 */       LeatherArmorMeta kBota = (LeatherArmorMeta)Capacete.getItemMeta();
-/* 105 */       kBota.setColor(Color.RED);
-/* 106 */       Bota.setItemMeta(kBota);
-/* 107 */       Bota.addEnchantment(Enchantment.PROTECTION, 3);
-/* 108 */       Armadura.put(p.getName(), p.getInventory().getArmorContents());
-/*     */       
-/* 110 */       p.getInventory().setHelmet(Capacete);
-/* 111 */       p.getInventory().setChestplate(Peitoral);
-/* 112 */       p.getInventory().setLeggings(Calss);
-/* 113 */       p.getInventory().setBoots(Bota);
-/* 114 */       p.updateInventory();
-/*     */       
-/* 116 */       Main.getFolia().getScheduler().runAtEntityLater(p, () -> {
-
-    ItemStack capacete0 = new ItemStack(Material.IRON_HELMET);
-    ItemStack peitoral0 = new ItemStack(Material.IRON_CHESTPLATE);
-    ItemStack calca0 = new ItemStack(Material.IRON_LEGGINGS);
-    ItemStack bota0 = new ItemStack(Material.IRON_BOOTS);
-
-    p.getInventory().setHelmet(capacete0);
-    p.getInventory().setChestplate(peitoral0);
-    p.getInventory().setLeggings(calca0);
-    p.getInventory().setBoots(bota0);
-
-    p.updateInventory();
-
-    Deshfire.fall.remove(p.getName());
-
-}, 60L);
-/*     */       
-/* 136 */              Main.getFolia().getScheduler().runAtEntityLater(p, () -> { 
-        Cooldown.remove(p);
-
-        p.sendMessage(
-            Main.messages.getString("DeshFireCooldownEnd")
-                .replace("&", "§")
-        );
-    }, Main.kits.getInt("DeshfireCooldown") * 20);
-}
-}
-/*     */   
-/*     */   
-/*     */   @EventHandler
+@EventHandler
 /*     */   public void onDrop(PlayerDropItemEvent event) {
 /* 151 */     if (event.getItemDrop().getItemStack().getType() == Material.REDSTONE_BLOCK && Habilidade.ContainsAbility(event.getPlayer())) {
 /* 152 */       event.setCancelled(true);

@@ -46,7 +46,7 @@ import org.bukkit.Location;
 /*  47 */     Player p = e.getPlayer();
 
 /*  48 */     if (((e.getAction() == Action.RIGHT_CLICK_AIR) || (e.getAction() == Action.RIGHT_CLICK_BLOCK)) && 
-/*  49 */       (Habilidade.getAbility(p) == "Naruto") && 
+/*  49 */       (Habilidade.is(p, "Naruto")) && 
 /*  50 */       (p.getItemInHand().getType() == Material.NETHER_STAR))
 /*     */     {
 
@@ -74,7 +74,7 @@ public void onUpdate(me.RafaelAulerDeMeloAraujo.main.ServerTimerEvent event) {
 	if (event.getCurrentTick() % 2 > 0)
 		return;
 	for (Player ghosts : Bukkit.getOnlinePlayers())
-	if (Habilidade.getAbility(ghosts) == "Naruto") {
+	if (Habilidade.is(ghosts, "Naruto")) {
 	if (cooldown.containsKey(ghosts.getName())) {	
 		Location l = ghosts.getLocation();
 		l.getWorld().playEffect(l, Effect.SMOKE, 20);

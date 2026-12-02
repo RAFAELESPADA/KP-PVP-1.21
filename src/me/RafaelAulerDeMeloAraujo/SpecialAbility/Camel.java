@@ -35,7 +35,7 @@ import org.bukkit.potion.PotionEffectType;
 			Player p = e.getPlayer();
 			if (((e.getTo().getBlock().getRelative(BlockFace.DOWN).getType() == Material.SAND)
 					|| (e.getTo().getBlock().getRelative(BlockFace.DOWN).getType() == Material.SANDSTONE))
-					&& (Habilidade.getAbility(p) == "Camel")) {
+					&& (Habilidade.is(p, "Camel"))) {
 				  if (API.isInRegion(p)) {
 		    		  return;
 		    	  }

@@ -1,70 +1,56 @@
 package me.RafaelAulerDeMeloAraujo.SpecialAbility;
 
-
-
-import java.util.HashMap;
-import java.util.Map;
-
+import java.util.Locale;
 import org.bukkit.entity.Player;
-
 import me.RafaelAulerDeMeloAraujo.main.Main;
 
-public class Habilidade
-{
-    public static Map<String, String> powerMap;
-    
-    static {
-        Habilidade.powerMap = new HashMap<String, String>();
+public final class Habilidade {
+    private static final AbilityRegistry REGISTRY = new AbilityRegistry();
+
+    private Habilidade() {}
+
+    private static String defaultName() {
+        return Main.getInstance().getConfig().getString("NoKit-DefaultName", "None");
     }
-    
-    public static String NomeDoKit(final String original) {
-        if (original.length() == 0) {
-            return original;
+
+    public static String NomeDoKit(String original) {
+        if (original == null || original.isEmpty()) return original;
+        return original.substring(0, 1).toUpperCase(Locale.ROOT) + original.substring(1);
+    }
+
+    public static String getAbility(Player player) {
+        return REGISTRY.get(player.getUniqueId(), defaultName());
+    }
+
+    public static void setAbility(Player player, String ability) {
+        String previous = getAbility(player);
+        if (!previous.equalsIgnoreCase(ability)) {
+            clearTransientState(player);
         }
-        return String.valueOf(original.substring(0, 1).toUpperCase()) + original.substring(1);
-    }
-    
-    public static String getAbility(final Player player) {
-        if (!Habilidade.powerMap.containsKey(player.getName())) {
-            Habilidade.powerMap.put(player.getName(), Main.getInstance().getConfig().getString("NoKit-DefaultName"));
-        }
-        return Habilidade.powerMap.get(player.getName());
-    }
-    
-    public static void setAbility(final Player player, final String ability) {
-        Habilidade.powerMap.put(player.getName(), ability);
-       
-        
-    }
-    public static boolean ContainsAbility(final Player player) {
-    
-    		 if (Habilidade.getAbility(player) != Main.getInstance().getConfig().getString("NoKit-DefaultName")) {
-    			 return true;
-    	            
-    	        }
-			return false;
-    	
-		
+        REGISTRY.select(player.getUniqueId(), ability);
     }
 
-    
-    
-
-    	
-    	
-
-
-    
-
-    		
-    	
-    	
-        
-    
-    
-    public static void removeAbility(final Player p) {
-        Habilidade.powerMap.remove(p.getName());
-        
+    public static boolean ContainsAbility(Player player) {
+        return REGISTRY.has(player.getUniqueId(), defaultName());
     }
+
+    public static boolean is(Player player, String ability) {
+        return ability.equalsIgnoreCase(getAbility(player));
+    }
+
+    public static void removeAbility(Player player) {
+        clearTransientState(player);
+        REGISTRY.remove(player.getUniqueId());
+    }
+
+    public static void clearTransientState(Player player) {
+        Cooldown.remove(player);
+        cooldown1.WaveCooldown2.map.remove(player.getUniqueId());
+        Ninja.clearTarget(player);
+        TimeLord.clearFreeze(player);
+        Phantom.clearFlight(player);
+        DashAbility.cancel(player);
+    }
+
+    public static void clearAll() { REGISTRY.clear(); }
 }
-

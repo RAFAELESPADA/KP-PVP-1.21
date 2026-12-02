@@ -55,7 +55,7 @@ import org.bukkit.ChatColor;
 
 
 /*  57 */     if ((p.getItemInHand().getType() == Material.FIREWORK_ROCKET) && 
-/*  58 */       (Habilidade.getAbility(p) == "Kangaroo"))
+/*  58 */       (Habilidade.is(p, "Kangaroo")))
 /*     */     {
 /*  60 */       event.setCancelled(true);
 

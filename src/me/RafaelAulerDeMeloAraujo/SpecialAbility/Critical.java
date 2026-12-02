@@ -43,7 +43,7 @@
 /*     */     {
 /*  42 */       Player p = (Player)e.getEntity();
 /*  43 */       Player d = (Player)e.getDamager();
-/*  44 */       if (Habilidade.getAbility(d) == "Critical")
+/*  44 */       if (Habilidade.is(d, "Critical"))
 /*     */       {
 
 		/*     */       

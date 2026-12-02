@@ -37,7 +37,7 @@ if (!Habilidade.ContainsAbility(caught) && Join.game.contains(caught.getName()))
 	event.setCancelled(true);
 	return;
 }
-/* 31 */       if ((player.getItemInHand().getType() == Material.FISHING_ROD) && (Habilidade.getAbility(player) == "Fisherman")) {
+/* 31 */       if ((player.getItemInHand().getType() == Material.FISHING_ROD) && (Habilidade.is(player, "Fisherman"))) {
 
 /* 32 */         player.getWorld().playEffect(player.getLocation().add(0.0D, 1.5D, 0.0D), org.bukkit.Effect.MOBSPAWNER_FLAMES, 1);
 /* 33 */         

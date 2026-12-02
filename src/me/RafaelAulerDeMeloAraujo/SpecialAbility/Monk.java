@@ -1,52 +1,45 @@
 package me.RafaelAulerDeMeloAraujo.SpecialAbility;
 
-import java.util.Random;
-
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
+import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.Plugin;
-
 import me.RafaelAulerDeMeloAraujo.main.Main;
 
-public class Monk implements Listener
-{
-    @EventHandler
-    public void aoMonk(final PlayerInteractEntityEvent e) {
-        final Player p = e.getPlayer();
-        if (e.getRightClicked() instanceof Player) {
-            final Player jogadorClicado = (Player)e.getRightClicked();
-            if (Habilidade.getAbility(p).equalsIgnoreCase("Monk") && p.getItemInHand().getType() == Material.BLAZE_ROD) {
-                if (Cooldown.add(p)) {
-                    API.MensagemCooldown(p);
-                    return;
-                }
-                boolean isCitizensNPC = jogadorClicado.hasMetadata("NPC");
-                if (isCitizensNPC) {
-                	p.sendMessage("Please dont monk our npcs!");
-                	return;
-                }
-          	  if (API.isInRegion(p)) {
-	    		  p.sendMessage(ChatColor.RED + "Leave the NO PVP Zone to use this kit!");
-	    		  return;
-	    	  }
-                final int random = new Random().nextInt(jogadorClicado.getInventory().getSize() - 10 + 1 + 10);
-                final ItemStack ItemSelecionado = jogadorClicado.getInventory().getItem(random);
-                final ItemStack ItemMudado = jogadorClicado.getItemInHand();
-                jogadorClicado.setItemInHand(ItemSelecionado);
-                jogadorClicado.getInventory().setItem(random, ItemMudado);
-                jogadorClicado.sendMessage(String.valueOf(API.NomeServer) + Main.messages.getString("MonkedMessage").replace("&", "§"));
-                p.sendMessage(String.valueOf(API.NomeServer) + Main.messages.getString("MonkUse").replace("&", "§").replace("%player%", jogadorClicado.getName()));
-                Cooldown.add(p, Main.kits.getInt("MonkCooldown"));
-                Main.getFolia().getScheduler().runAtEntityLater(p, () -> {
-                    p.sendMessage(API.fimcooldown);
-                }, Main.kits.getInt("MonkCooldown") * 20L);
-            }
+public final class Monk implements Listener {
+    @EventHandler(ignoreCancelled = true)
+    public void aoMonk(PlayerInteractEntityEvent event) {
+        Player player = event.getPlayer();
+        if (event.getHand() != EquipmentSlot.HAND || !(event.getRightClicked() instanceof Player target)
+                || !Habilidade.is(player, "Monk") || !Join.game.contains(player.getName())
+                || !Join.game.contains(target.getName()) || target.hasMetadata("NPC")
+                || player.getInventory().getItemInMainHand().getType() != Material.BLAZE_ROD) return;
+        if (API.isInRegion(player) || API.isInRegion(target)) {
+            player.sendMessage("§cYou cannot use this kit in a protected zone.");
+            return;
         }
+        if (Cooldown.add(player)) {
+            API.MensagemCooldown(player);
+            return;
+        }
+        event.setCancelled(true);
+        var inventory = target.getInventory();
+        int held = inventory.getHeldItemSlot();
+        int size = inventory.getStorageContents().length;
+        if (size <= 1) return;
+        int slot = ThreadLocalRandom.current().nextInt(size - 1);
+        if (slot >= held) slot++;
+        ItemStack selected = inventory.getItem(slot);
+        ItemStack hand = inventory.getItem(held);
+        inventory.setItem(held, selected);
+        inventory.setItem(slot, hand);
+        target.sendMessage(Main.messages.getString("MonkedMessage", "&cYour held item was switched.").replace('&', '§'));
+        player.sendMessage(Main.messages.getString("MonkUse", "&aYou switched %player%'s item.")
+                .replace('&', '§').replace("%player%", target.getName()));
+        Cooldown.add(player, Main.kits.getInt("MonkCooldown"));
     }
 }

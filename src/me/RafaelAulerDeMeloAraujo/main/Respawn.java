@@ -57,7 +57,7 @@ public class Respawn implements Listener {
 			  /* 26 */        Main.getFolia().getScheduler().teleportAsync(p, deathLocation);
 			
 
-			if (X1.inx1.contains(p)) {
+			if (X1.participating(p) || me.RafaelAulerDeMeloAraujo.X1.Sumo.participating(p)) {
 				TitleAPI.sendTitle(
 					    p,
 					    20,
@@ -75,6 +75,7 @@ public class Respawn implements Listener {
 					);
 
 					Main.getFolia().getScheduler().runAtEntityLater(p, () -> {
+                        if (!p.isOnline() || !Join.game.contains(p.getName()) || (!X1.participating(p) && !me.RafaelAulerDeMeloAraujo.X1.Sumo.participating(p))) return;
 
 					    p.getInventory().setArmorContents(null);
 
@@ -92,7 +93,8 @@ public class Respawn implements Listener {
 
 					    Cooldown.remove(p);
 
-					    X1.entrar1v1(p);
+					    if (me.RafaelAulerDeMeloAraujo.X1.Sumo.participating(p)) me.RafaelAulerDeMeloAraujo.X1.Sumo.entrar1v1(p);
+    else if (X1.participating(p)) X1.entrar1v1(p);
 
 					    Bukkit.getConsoleSender().sendMessage(
 					        "[KP-PVP] " + p.getName() + " Respawned on 1V1."
@@ -112,7 +114,7 @@ public class Respawn implements Listener {
 					}, 20L);
 							
 						}
-				else if (Habilidade.getAbility(p) == "FPS") {
+				else if (Habilidade.is(p, "FPS")) {
 					TitleAPI.sendTitle(
 						    p,
 						    20,

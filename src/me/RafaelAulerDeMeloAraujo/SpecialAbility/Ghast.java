@@ -28,7 +28,7 @@ public void onInteract(EntityDamageEvent event) {
 		return;
 	}
 	Player p = (Player)event.getEntity();
-	if (!(Habilidade.getAbility(p) == "Ghast")) {
+	if (!(Habilidade.is(p, "Ghast"))) {
 		return;
 	}	
 	if (event.getCause() == DamageCause.ENTITY_EXPLOSION) {
@@ -53,7 +53,7 @@ public void onInteract(PlayerInteractEvent event) {
 	if (event.getItem() == null) {
 		return;
 	}
-	if (!(Habilidade.getAbility(p) == "Ghast")) {
+	if (!(Habilidade.is(p, "Ghast"))) {
 		return;
 	}	
 
@@ -62,7 +62,7 @@ public void onInteract(PlayerInteractEvent event) {
 	return;
 	}
 	if ((p.getItemInHand().getType() == Material.FIRE_CHARGE) && 
-			/*  63 */       (Habilidade.getAbility(p) == "Ghast"))
+			/*  63 */       (Habilidade.is(p, "Ghast")))
 			/*     */     {
 		event.setCancelled(true);
 		 if (Cooldown.add(p)) {

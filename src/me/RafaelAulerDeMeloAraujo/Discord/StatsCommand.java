@@ -60,21 +60,17 @@ public class StatsCommand extends ListenerAdapter {
 				// Carrega do banco/arquivo
 				try (StorageConnection storageConnection = WaveBukkit.getStorage().newConnection()) {
 					WaveBukkit.getPlayerManager().getController().load(data2, storageConnection);
-					System.out.println("Loading Player: " + data2.getName());
-					System.out.println("Kills: " + data2.getPvp().getKills());
-					System.out.println("Deaths: " + data2.getPvp().getDeaths());
-					System.out.println("Coins: " + data2.getPvp().getCoins());
-				} catch (SQLException exception) {
-					exception.printStackTrace();
-				}
+									} catch (SQLException exception) {
+                    event.getHook().editOriginal("Statistics are temporarily unavailable.").queue();
+                    return;
+                }
 				if (data2.getPvp() == null) {
 					event.getHook().editOriginal("Player data not found").queue();
 					return;
 				}
 
 				PlayerPvP data = data2.getPvp();
-				double kdr = AntiDeathDrop.GetDeaths(uuid) == 0 ? (double) AntiDeathDrop.GetKills(uuid)
-						: (double) AntiDeathDrop.GetKills(uuid) / (double) AntiDeathDrop.GetDeaths(uuid);
+				double kdr = data.getDeaths() == 0 ? (double) data.getKills() : (double) data.getKills() / data.getDeaths();
 
 				EmbedBuilder embed = new EmbedBuilder().setTitle("📊 KITPVP Stats of " + player)
 						.addField("Kills", String.valueOf(data.getKills()), true)
@@ -98,16 +94,18 @@ public class StatsCommand extends ListenerAdapter {
 						.addField("XP To LevelUP", "" + Level.getXPToLevelUp(uuid), true)
 						.addField("Next Level", "" + (Level.getLevel(uuid) + 1), true)
 						.addField("XP", "" + data.getXp(), true);
-				embed.setThumbnail("https://crafatar.com/avatars/" + player);
+				embed.setThumbnail("https://crafatar.com/avatars/" + uuid);
 				embed.setColor(0x00AAFF);
 				event.getHook().editOriginalEmbeds(embed.build()).queue();
 				return;
 			} catch (Exception ex) {
 				ex.printStackTrace();
 
-				if (!event.isAcknowledged()) {
-					event.getHook().editOriginal("Internal error: " + ex.getClass().getSimpleName()).queue();
-				}
+				if (event.isAcknowledged()) {
+                    event.getHook().editOriginal("Statistics are temporarily unavailable.").queue();
+                } else {
+                    event.reply("Statistics are temporarily unavailable.").setEphemeral(true).queue();
+                }
 			}}
 			
 

@@ -1,0 +1,162 @@
+import java.security.MessageDigest
+
+plugins {
+    id 'java'
+    id 'jacoco'
+}
+
+group = 'me.RafaelAulerDeMeloAraujo'
+version = 'BUILD-207'
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+repositories {
+    mavenCentral()
+    maven { url = uri('https://repo.papermc.io/repository/maven-public/') }
+    maven { url = uri('https://maven.enginehub.org/repo/') }
+    maven { url = uri('https://repo.extendedclip.com/content/repositories/placeholderapi/') }
+    maven { url = uri('https://jitpack.io'); content { includeGroup 'com.github.MilkBowl' } }
+    exclusiveContent {
+        forRepository { maven { url = uri('https://api.modrinth.com/maven') } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+jacoco { toolVersion = '0.8.13' }
+
+def dependencyDir = file(findProperty('kppvpLibs') ?: 'libs')
+def externalJars = fileTree(dir: dependencyDir, include: ['*.jar'])
+// Public APIs are resolved via Maven; KPCore is kept local and is not redistributed.
+configurations {
+    publicApis { canBeResolved = true; canBeConsumed = false }
+    compileOnly.extendsFrom(publicApis)
+    testImplementation.extendsFrom(publicApis)
+}
+dependencies {
+    publicApis 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
+    publicApis('com.github.MilkBowl:VaultAPI:1.7.1') { transitive = false }
+    // The server supplies shared libraries. Do not import conflicting strict
+    // Mojang runtime constraints from the integration plugins.
+    publicApis('com.sk89q.worldguard:worldguard-bukkit:7.0.15') { transitive = false }
+    publicApis('com.sk89q.worldguard:worldguard-core:7.0.15') { transitive = false }
+    publicApis('com.sk89q.worldedit:worldedit-bukkit:7.3.19') { transitive = false }
+    publicApis('com.sk89q.worldedit:worldedit-core:7.3.19') { transitive = false }
+    publicApis 'me.clip:placeholderapi:2.12.2'
+    publicApis 'maven.modrinth:w02MKsTg:t9gURTWO' // DecentHolograms 2.9.10
+    publicApis 'maven.modrinth:C9BKEl8Y:6nwpDKtA' // ajLeaderboards 2.11.0
+    publicApis 'org.jetbrains:annotations:26.0.2'
+    publicApis 'org.projectlombok:lombok:1.18.36'
+    annotationProcessor 'org.projectlombok:lombok:1.18.36'
+    compileOnly externalJars
+    testImplementation externalJars
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.mockito:mockito-core:5.15.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+sourceSets {
+    main {
+        java.srcDirs = ['src']
+        resources.srcDirs = ['.']
+        resources.include 'plugin.yml', 'config.yml', '1v1.yml', 'settings.yml', 'messages.yml', 'kits.yml'
+    }
+    test {
+        java.srcDirs = ['tests']
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.register('verifyLocalDependencies') {
+    inputs.files(externalJars)
+    doLast {
+        if (!new File(dependencyDir, 'KP-CORE-v5.2.jar').isFile()) {
+            throw new GradleException("Missing KP-CORE-v5.2.jar; put the supplied file in libs/ or -PkppvpLibs=/path/to/jars.")
+        }
+        def manifest = file(findProperty('kppvpDependencyManifest') ?: 'dependencies.sha256')
+        if (!manifest.isFile()) {
+            if (project.hasProperty('requireDependencyLock')) {
+                throw new GradleException("Missing dependency manifest. Run gradle writeDependencyManifest with verified dependencies.")
+            }
+            logger.warn("External dependency versions are not locked. Use -PrequireDependencyLock for reproducible builds.")
+            return
+        }
+        def expected = manifest.readLines('UTF-8').findAll { !it.isBlank() && !it.startsWith('#') }.collectEntries {
+            def parts = it.split('  ',2)
+            if (parts.length != 2) throw new GradleException("Malformed dependency manifest entry")
+            [(parts[1]): parts[0]]
+        }
+        def actual = externalJars.files.collectEntries { jar ->
+            def hash = MessageDigest.getInstance('SHA-256')
+            jar.withInputStream { stream ->
+                byte[] buffer = new byte[8192]
+                int count
+                while ((count = stream.read(buffer)) != -1) hash.update(buffer,0,count)
+            }
+            [(jar.name): hash.digest().encodeHex().toString()]
+        }
+        if (actual != expected) throw new GradleException("Local dependency hashes differ from the lock manifest.")
+    }
+}
+
+tasks.register('writeDependencyManifest') {
+    doLast {
+        if (externalJars.files.empty) throw new GradleException("No local dependency JARs found.")
+        def manifest = file(findProperty('kppvpDependencyManifest') ?: 'dependencies.sha256')
+        manifest.text = externalJars.files.sort { it.name }.collect { jar ->
+            def digest = MessageDigest.getInstance('SHA-256')
+            jar.withInputStream { stream ->
+                byte[] buffer = new byte[8192]
+                int count
+                while ((count = stream.read(buffer)) != -1) digest.update(buffer,0,count)
+            }
+            digest.digest().encodeHex().toString() + '  ' + jar.name
+        }.join('\n') + '\n'
+    }
+}
+tasks.named('compileJava') { dependsOn 'verifyLocalDependencies' }
+
+tasks.named('test') {
+    useJUnitPlatform()
+    finalizedBy 'jacocoTestReport'
+}
+tasks.named('jacocoTestReport') {
+    dependsOn 'test'
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = true
+    }
+}
+tasks.named('jacocoTestCoverageVerification') {
+    dependsOn 'test'
+    violationRules {
+        rule {
+            element = 'BUNDLE'
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.93
+            }
+        }
+    }
+}
+tasks.register('verifyRelease') {
+    dependsOn 'build', 'jacocoTestCoverageVerification'
+}
+tasks.named('jar') {
+    archiveBaseName = 'KP-PVP'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.register('resolvePublicDependencies', Copy) {
+    from configurations.publicApis
+    from configurations.annotationProcessor
+    into layout.buildDirectory.dir('public-dependencies')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

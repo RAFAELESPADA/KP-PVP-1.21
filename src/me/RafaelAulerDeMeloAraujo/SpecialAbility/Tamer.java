@@ -61,7 +61,7 @@ public void dano2(EntityDamageByEntityEvent e)
   	if (event.getItem() == null) {
   		return;
   	}
-  	if (!(Habilidade.getAbility(p) == "Tamer")) {
+  	if (!(Habilidade.is(p, "Tamer"))) {
   		return;
   	}	
 	  if (API.isInRegion(p)) {
@@ -69,7 +69,7 @@ public void dano2(EntityDamageByEntityEvent e)
 		  return;
 	  }
   	if ((p.getItemInHand().getType() == Material.BONE) && 
-  			/*  63 */       (Habilidade.getAbility(p) == "Tamer"))
+  			/*  63 */       (Habilidade.is(p, "Tamer")))
   			/*     */     {
   		event.setCancelled(true);
   		 if (Cooldown.add(p)) {

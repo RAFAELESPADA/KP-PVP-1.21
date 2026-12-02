@@ -29,7 +29,7 @@ import me.RafaelAulerDeMeloAraujo.main.Main;
 	            if (!Habilidade.ContainsAbility(p)) {
 	            	return;
 	            }
-	            if (Cooldown.add(p) && Habilidade.getAbility(p) == "Switcher") {
+	            if (Cooldown.add(p) && Habilidade.is(p, "Switcher")) {
 	             e.setCancelled(true);
 	             API.MensagemCooldown(p);	             
 	             return;
@@ -38,7 +38,7 @@ import me.RafaelAulerDeMeloAraujo.main.Main;
 	    		  p.sendMessage(ChatColor.RED + "Leave the NO PVP Zone to use this kit!");
 	    		  return;
 	    	  }
-	            if (Habilidade.getAbility(p) == "Switcher") {
+	            if (Habilidade.is(p, "Switcher")) {
 		             Vector multiplied = p.getEyeLocation().getDirection().multiply(4);
 		             Snowball snowball1 = p.getWorld().spawn(p.getEyeLocation(), Snowball.class);
 		             e.setCancelled(true);

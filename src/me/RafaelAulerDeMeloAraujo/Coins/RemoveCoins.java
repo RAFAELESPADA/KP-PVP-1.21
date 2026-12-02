@@ -1,62 +1,41 @@
 package me.RafaelAulerDeMeloAraujo.Coins;
 
-import java.io.IOException;
-
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import net.wavemc.core.bukkit.WaveBukkit;
-import net.wavemc.core.bukkit.account.WavePlayer;
+public final class RemoveCoins implements CommandExecutor {
+    public static boolean isNumeric(String input) {
+        try { Integer.parseInt(input); return true; }
+        catch (NumberFormatException ex) { return false; }
+    }
 
-
-
-@SuppressWarnings("unused")
-public class RemoveCoins implements CommandExecutor {
-	public static boolean isNumeric(String str) {
-		try {
-			Integer.parseInt(str);
-		} catch (NumberFormatException nfe) {
-			return false;
-		}
-		return true;
-	}
-
-	public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
-		
-		if (cmd.getName().equalsIgnoreCase("removecoins")) {
-			if (!sender.hasPermission("kitpvp.coins")) {
-				sender.sendMessage("You dont have permission");
-			} else {
-				if (args.length == 0) {
-					sender.sendMessage( "§c§l/removecoins [player] [amount]");
-					return true;
-				}
-				Player target = Bukkit.getPlayerExact(args[0]);
-				if ((target == null) || (!(target instanceof Player))) {
-					sender.sendMessage( "§c§lThe Player is offline");
-					return true;
-				}
-				if (isNumeric(args[1])) {
-					Integer coins = Integer.parseInt(args[1]);
-					Coins.removeCoins(target, coins);
-					sender.sendMessage( "§eYou remove from the player " + target.getName() + "" + coins
-							+ "§bCoins");
-					target.sendMessage( "§e" + coins
-							+ "§bCoins has been removed from your account!");
-					target.sendMessage( "§6Your balance is updated!");
-					WavePlayer t1 = WaveBukkit.getInstance().getPlayerManager().getPlayer(target.getName());
-					try {
-						WaveBukkit.getInstance().getPlayerManager().getController().save(t1);
-					} catch (IOException e) {
-						// TODO Auto-generated catch block
-						e.printStackTrace();
-					}
-				}
-			}
-		}
-		return false;
-	}
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!sender.hasPermission("kitpvp.coins")) {
+            sender.sendMessage("§cYou do not have permission.");
+            return true;
+        }
+        if (args.length != 2 || !isNumeric(args[1]) || Integer.parseInt(args[1]) <= 0) {
+            sender.sendMessage("§cUse: /removecoins <player> <positive amount>");
+            return true;
+        }
+        Player target = Bukkit.getPlayerExact(args[0]);
+        if (target == null) {
+            sender.sendMessage("§cThis player is offline.");
+            return true;
+        }
+        int amount = Integer.parseInt(args[1]);
+        if (!Coins.tryRemoveCoins(target, amount)) {
+            sender.sendMessage("§cBalance update failed.");
+            return true;
+        }
+        boolean saved = Coins.saveAccount(target);
+        sender.sendMessage("§aRemoved " + amount + " coins from " + target.getName() + ".");
+        target.sendMessage("§aAn administrator removed " + amount + " coins.");
+        if (!saved) sender.sendMessage("§cCould not confirm persistence; check the server log.");
+        return true;
+    }
 }

@@ -39,7 +39,7 @@ import org.bukkit.potion.PotionEffectType;
 /*  42 */       Player p = (Player)e.getEntity();
 /*  43 */       Player d = (Player)e.getDamager();
 
-/*  44 */       if (Habilidade.getAbility(d) == "Vampire")
+/*  44 */       if (Habilidade.is(d, "Vampire"))
 /*     */       {
 /*  46 */         Random r = new Random();
 /*  47 */         int c = r.nextInt(100);

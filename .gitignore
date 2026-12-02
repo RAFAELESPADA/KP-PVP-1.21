@@ -1,0 +1,7 @@
+/.gradle/
+/build/
+/libs/
+/bin/
+*.class
+*.log
+.env

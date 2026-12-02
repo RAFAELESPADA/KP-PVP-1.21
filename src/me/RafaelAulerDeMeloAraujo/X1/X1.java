@@ -1,503 +1,477 @@
-/*     */ package me.RafaelAulerDeMeloAraujo.X1;
+package me.RafaelAulerDeMeloAraujo.X1;
 import java.io.IOException;
-/*     */ 
-/*     */ import java.util.ArrayList;
-/*     */ import java.util.HashMap;
-/*     */ import java.util.List;
-/*     */ import java.util.Map;
 
-/*     */ import org.bukkit.Bukkit;
-/*     */ import org.bukkit.Location;
-/*     */ import org.bukkit.Material;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.entity.HumanEntity;
-/*     */ import org.bukkit.entity.Player;
-/*     */ import org.bukkit.event.EventHandler;
-/*     */ import org.bukkit.event.Listener;
-/*     */ import org.bukkit.event.block.Action;
-/*     */ import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
-/*     */ import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
-/*     */ import org.bukkit.event.player.PlayerInteractEntityEvent;
-/*     */ import org.bukkit.event.player.PlayerInteractEvent;
-/*     */ import org.bukkit.event.player.PlayerJoinEvent;
-/*     */ import org.bukkit.event.player.PlayerKickEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
-/*     */ import org.bukkit.event.player.PlayerQuitEvent;
-/*     */ import org.bukkit.inventory.ItemStack;
-/*     */ import org.bukkit.inventory.meta.ItemMeta;
-/*     */ import org.bukkit.potion.PotionEffect;
-/*     */ import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import me.RafaelAulerDeMeloAraujo.SpecialAbility.API;
 import me.RafaelAulerDeMeloAraujo.SpecialAbility.Cooldown;
-/*     */ import me.RafaelAulerDeMeloAraujo.SpecialAbility.Habilidade;
+import me.RafaelAulerDeMeloAraujo.SpecialAbility.Habilidade;
 import me.RafaelAulerDeMeloAraujo.SpecialAbility.NewKitMenu;
 import me.RafaelAulerDeMeloAraujo.TitleAPI.TitleAPI;
 import me.RafaelAulerDeMeloAraujo.main.GiveKitUnlocker;
-/*     */ import me.RafaelAulerDeMeloAraujo.main.Main;
+import me.RafaelAulerDeMeloAraujo.main.Main;
 import net.wavemc.core.bukkit.WaveBukkit;
 import net.wavemc.core.bukkit.account.WavePlayer;
-/*     */ 
-/*    */ public class X1
-/*    */   implements Listener
-/*    */ {
-/*    */   private Main main;
-/*    */   
-/*    */   public X1(Main main)
-/*    */   {
-/* 19 */     this.main = main;
-/*    */   }
-/*    */   
-/*     */   
-/*     */ public static Map<String, String> convites = new HashMap();
-/*  47 */   
-/*  48 */   public static Map<String, String> lutadores = new HashMap();
-/*  49 */   public static ArrayList<Player> hide = new ArrayList();
-/*  50 */   public static ArrayList<Player> inx1 = new ArrayList();
 
-/*  50 */   public static ArrayList<Player> frezze = new ArrayList();
+public class X1
+  implements Listener
+{
+  private Main main;
+  
+  public X1(Main main)
+  {
+    this.main = main;
+  }
+  
+  
+public static final Map<String, String> convites = new java.util.concurrent.ConcurrentHashMap<>();
+  
+  public static final Map<String, String> lutadores = new java.util.concurrent.ConcurrentHashMap<>();
+  public static final java.util.Set<Player> hide = java.util.concurrent.ConcurrentHashMap.newKeySet();
+  public static final java.util.Set<Player> inx1 = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-/*     */   
-/*     */   public static void sair1v1(Player p) {
-/*  53 */     p.getInventory().clear();
-     inx1.remove(p);
-     inx1.remove(p);
-     inx1.remove(p);
-     inx1.remove(p);
-     inx1.remove(p);
-     inx1.remove(p);
-     inx1.remove(p);
-     inx1.remove(p);
-     inx1.remove(p);inx1.remove(p);
-     inx1.remove(p);
-     inx1.remove(p);
-     inx1.remove(p);
-     inx1.remove(p);
-/*  56 */     org.bukkit.World w = Bukkit.getServer().getWorld(Main.plugin.getConfig().getString("Spawn.World"));
-/*  57 */     double x = Main.plugin.getConfig().getDouble("Spawn.X");
-/*  58 */     double y = Main.plugin.getConfig().getDouble("Spawn.Y");
-/*  59 */     double z = Main.plugin.getConfig().getDouble("Spawn.Z");
-/*  60 */     Location lobby = new Location(w, x, y, z);
-/*  61 */     lobby.setPitch((float)Main.plugin.getConfig().getDouble("Spawn.Pitch"));
-/*  62 */     lobby.setYaw((float)Main.plugin.getConfig().getDouble("Spawn.Yaw"));
-/*  63 */     p.getInventory().clear();
-/*  64 */    ;
-/* 216 */           Main.getFolia().getScheduler().teleportAsync(p, lobby);
-/*  65 */     p.getInventory().setLeggings(new ItemStack(Material.AIR));
-/*  66 */     p.getInventory().setBoots(new ItemStack(Material.AIR));
+  public static final java.util.Set<Player> frezze = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+  
+      private static final RoundRegistry ROUNDS = new RoundRegistry();
+    private static final java.util.Map<String, Object> inviteTokens = new java.util.concurrent.ConcurrentHashMap<>();
+    public static void shutdown() {
+        for (Player player : new java.util.ArrayList<>(inx1)) {
+            RoundRegistry.Round round = ROUNDS.current(player.getUniqueId());
+            if (round != null) ROUNDS.finish(round);
+            showAll(player);
+        }
+        inx1.clear();
+        frezze.clear(); hide.clear(); lutadores.clear(); convites.clear(); inviteTokens.clear();
+    }
+    public static boolean participating(Player player) { return inx1.contains(player); }
+    public static boolean fighting(Player player) { return ROUNDS.current(player.getUniqueId()) != null; }
+    public static boolean canFight(Player a, Player b) { return ROUNDS.mayFight(a.getUniqueId(), b.getUniqueId()); }
+    private static boolean eligible(Player player) {
+        return player.isOnline() && !player.isDead() && !player.hasMetadata("NPC")
+            && me.RafaelAulerDeMeloAraujo.SpecialAbility.Join.game.contains(player.getName())
+            && inx1.contains(player)
+            && Habilidade.is(player, Main.cfg_x1.getString("x1.ability", "X1"));
+    }
+    private static void clearInvites(String name) {
+        inviteTokens.remove(name);
+        convites.remove(name);
+        convites.entrySet().removeIf(e -> {
+            if (!e.getValue().equals(name)) return false;
+            inviteTokens.remove(e.getKey());
+            return true;
+        });
+    }
+    public static void forget(Player player) {
+        inx1.remove(player);
+        frezze.remove(player);
+        hide.remove(player);
+        clearInvites(player.getName());
+    }
+    private static void showAll(Player player) {
+        if (player == null) return;
+        hide.remove(player);
+        frezze.remove(player);
+        for (Player online : Bukkit.getOnlinePlayers()) player.showPlayer(Main.getInstance(), online);
+    }
+    private static boolean endRound(RoundRegistry.Round round, Player first, Player second) {
+        if (!ROUNDS.finish(round)) return false;
+        for (Player player : new Player[]{first, second}) {
+            if (player == null) continue;
+            lutadores.remove(player.getName());
+            clearInvites(player.getName());
+            showAll(player);
+        }
+        // Remove any remaining entries even if a participant went offline.
+        lutadores.clear();
+        return true;
+    }
+    private static Player opponent(RoundRegistry.Round round, Player player) {
+        return Bukkit.getPlayer(round.opponent(player.getUniqueId()));
+    }
+    private static void returnWaiting(Player player) {
+        if (player != null && player.isOnline() && !player.isDead()
+                && inx1.contains(player) && me.RafaelAulerDeMeloAraujo.SpecialAbility.Join.game.contains(player.getName())) {
+            entrar1v1(player);
+        }
+    }
+    public static void disconnect(Player player) {
+        RoundRegistry.Round round = ROUNDS.current(player.getUniqueId());
+        if (round != null) {
+            Player other = opponent(round, player);
+            if (endRound(round, player, other) && other != null && other.isOnline()) {
+                other.sendMessage(Main.cfg_x1.getString("x1.msg.disconect", "&cOpponent disconnected.").replace('&', '§'));
+                returnWaiting(other);
+            }
+        }
+        forget(player);
+    }
+public static void sair1v1(Player p) {
+    if (fighting(p)) { p.sendMessage("§cYou cannot leave during a match."); return; }
+    String spawn = Main.plugin.getConfig().getString("Spawn.World");
+    org.bukkit.World w = spawn == null ? null : Bukkit.getWorld(spawn);
+    double x = Main.plugin.getConfig().getDouble("Spawn.X");
+    double y = Main.plugin.getConfig().getDouble("Spawn.Y");
+    double z = Main.plugin.getConfig().getDouble("Spawn.Z");
+    if (w == null) { p.sendMessage("§cKitPvP lobby is unavailable."); return; }
+    showAll(p);
+    forget(p);
+    Location lobby = new Location(w, x, y, z);
+    lobby.setPitch((float)Main.plugin.getConfig().getDouble("Spawn.Pitch"));
+    lobby.setYaw((float)Main.plugin.getConfig().getDouble("Spawn.Yaw"));
+    p.getInventory().clear();
+   ;
+          Main.getFolia().getScheduler().teleportAsync(p, lobby);
+    p.getInventory().setLeggings(new ItemStack(Material.AIR));
+    p.getInventory().setBoots(new ItemStack(Material.AIR));
 p.getInventory().setArmorContents(null);
 if (!Main.getInstance().getConfig().getBoolean("DisableInitialItems")) {
 	
-/*  94 */       ItemStack kitsr = Main.getInstance().getConfig().getItemStack("KitsItem");
-/*  96 */       ItemMeta kitsr2 = kitsr.getItemMeta();
-/*  97 */       kitsr2.setDisplayName(Main.messages.getString("KitsItemName").replace("&", "§"));
-/*  98 */       kitsr.setItemMeta(kitsr2);
-/*  95 */       ItemStack kits = Main.getInstance().getConfig().getItemStack("ShopItem");
-/*  96 */       ItemMeta kits2 = kits.getItemMeta();
-/*  97 */       kits2.setDisplayName(Main.messages.getString("ShopItemName").replace("&", "§"));
-/*  98 */       kits.setItemMeta(kits2);
-/*  99 */       ItemStack st = Main.getInstance().getConfig().getItemStack("1v1Item");
-/* 100 */       ItemMeta st2 = st.getItemMeta();
-/* 101 */       st2.setDisplayName(Main.messages.getString("1v1ItemName").replace("&", "§"));
-/* 102 */       st.setItemMeta(st2);
+      ItemStack kitsr = Main.getInstance().getConfig().getItemStack("KitsItem");
+      ItemMeta kitsr2 = kitsr.getItemMeta();
+      kitsr2.setDisplayName(Main.messages.getString("KitsItemName").replace("&", "§"));
+      kitsr.setItemMeta(kitsr2);
+      ItemStack kits = Main.getInstance().getConfig().getItemStack("ShopItem");
+      ItemMeta kits2 = kits.getItemMeta();
+      kits2.setDisplayName(Main.messages.getString("ShopItemName").replace("&", "§"));
+      kits.setItemMeta(kits2);
+      ItemStack st = Main.getInstance().getConfig().getItemStack("1v1Item");
+      ItemMeta st2 = st.getItemMeta();
+      st2.setDisplayName(Main.messages.getString("1v1ItemName").replace("&", "§"));
+      st.setItemMeta(st2);
 ItemStack stats = Main.getInstance().getConfig().getItemStack("StatsItem");
-/* 227 */           ItemMeta stats2 = kits.getItemMeta();
-/* 228 */           stats2.setDisplayName(Main.messages.getString("StatsItemName").replace("&", "§"));
-/* 229 */           stats.setItemMeta(stats2);
+          ItemMeta stats2 = stats.getItemMeta();
+          stats2.setDisplayName(Main.messages.getString("StatsItemName").replace("&", "§"));
+          stats.setItemMeta(stats2);
 p.getInventory().setItem(Main.getInstance().getConfig().getInt("StatsItemSlot"), stats);
 
 ItemStack stats1 = Main.getInstance().getConfig().getItemStack("ClickTestItem");
-/* 227 */           ItemMeta stats12 = stats1.getItemMeta();
-/* 228 */           stats12.setDisplayName(Main.messages.getString("ClickTestItemName").replace("&", "§"));
-/* 229 */           stats1.setItemMeta(stats12);
+          ItemMeta stats12 = stats1.getItemMeta();
+          stats12.setDisplayName(Main.messages.getString("ClickTestItemName").replace("&", "§"));
+          stats1.setItemMeta(stats12);
 ItemStack warp = Main.getInstance().getConfig().getItemStack("WarpItem");
-/* 227 */           ItemMeta warp2 = warp.getItemMeta();
-/* 228 */           warp2.setDisplayName("§aWarps");
-/* 229 */           warp.setItemMeta(warp2);
+          ItemMeta warp2 = warp.getItemMeta();
+          warp2.setDisplayName("§aWarps");
+          warp.setItemMeta(warp2);
 if (!Main.getInstance().getConfig().getBoolean("DisableWarpItem")) {
 	p.getInventory().setItem(Main.getInstance().getConfig().getInt("WarpItemSlot"), warp);
 	}
 ItemStack sair = Main.getInstance().getConfig().getItemStack("LeaveItem");
-/* 227 */           ItemMeta sair2 = sair.getItemMeta();
-/* 228 */           sair2.setDisplayName(Main.messages.getString("LeaveItemName").replace("&", "§"));
-/* 229 */           sair.setItemMeta(sair2);
+          ItemMeta sair2 = sair.getItemMeta();
+          sair2.setDisplayName(Main.messages.getString("LeaveItemName").replace("&", "§"));
+          sair.setItemMeta(sair2);
 if (!Main.getInstance().getConfig().getBoolean("DisableLeaveItem")) {
 	p.getInventory().setItem(Main.getInstance().getConfig().getInt("LeaveItemSlot"), sair);
 }
-/* 103 */     
+    
 if (!Main.getInstance().getConfig().getBoolean("DisableClickTestItem")) {
 	p.getInventory().setItem(Main.getInstance().getConfig().getInt("ClickTestItemSlot"), stats1);
 	}
 p.getInventory().setItem(Main.getInstance().getConfig().getInt("KitsItemSlot"), kitsr);
 if (!Main.getInstance().getConfig().getBoolean("DisableShop")) {
-/* 103 */     	p.getInventory().setItem(Main.getInstance().getConfig().getInt("ShopItemSlot"), kits);
+    	p.getInventory().setItem(Main.getInstance().getConfig().getInt("ShopItemSlot"), kits);
 }
-/* 104 */       	p.getInventory().setItem(Main.getInstance().getConfig().getInt("1v1ItemSlot"), st);
-/*     */       }
-/*     */ 
-/* 107 */       p.updateInventory();
-/* 107 */       p.updateInventory();
-/*  83 */     Habilidade.removeAbility(p);
-/*  84 */     API.vida(p);
-/*     */     
+      	p.getInventory().setItem(Main.getInstance().getConfig().getInt("1v1ItemSlot"), st);
+      }
+
+      p.updateInventory();
+      p.updateInventory();
+    Habilidade.removeAbility(p);
+    API.vida(p);
+    
 GiveKitUnlocker.GiveUnlockers(p);
-/*     */ 
-/*  87 */     p.updateInventory();
-/*  88 */     p.sendMessage(Main.messages.getString("1v1Leave").replace("&", "§"));NewKitMenu.playSound(p, Main.getInstace().getConfig().getString("Sound.1v1"), 1.0F, 1.0F);
+
+    p.updateInventory();
+    p.sendMessage(Main.messages.getString("1v1Leave").replace("&", "§"));NewKitMenu.playSound(p, Main.getInstace().getConfig().getString("Sound.1v1"), 1.0F, 1.0F);
 
 TitleAPI.sendTitle(p, Integer.valueOf(20), Integer.valueOf(60), Integer.valueOf(20), Main.getInstance().getConfig().getString("Title.1v1Leave").replace("&", "§"), "");
-/*     */   }
-/*     */   
-/*     */ 
-/*     */ 
-/*     */   public static void entrar1v1(Player p)
-/*     */   {
+  }
+  
+
+
+  public static void entrar1v1(Player p)
+  {
 	
 	
-/*  97 */     inx1.add(p);
-org.bukkit.World w = Bukkit.getServer().getWorld(Main.cfg_x1.getString("x1.coords.spawn.world"));
-/*  98 */    ;
-/* 216 */           Main.getFolia().getScheduler().teleportAsync(p, new Location(w, Main.cfg_x1.getDouble("x1.coords.spawn.x"), 
-/*  99 */       Main.cfg_x1.getDouble("x1.coords.spawn.y"), Main.cfg_x1.getDouble("x1.coords.spawn.z")));
-/* 100 */     p.getInventory().clear();
-/* 101 */     p.getInventory().setArmorContents(null);
-/*     */     
-/* 103 */     ItemStack v1 = new ItemStack(Material.BLAZE_ROD);
-/* 104 */     ItemMeta v12 = v1.getItemMeta();
-/* 105 */     v12.setDisplayName(Main.messages.getString("1v1InviteItemName").replace("&", "§"));
-/* 106 */     v1.setItemMeta(v12);
-/* 107 */     ItemStack rd1 = new ItemStack(Material.REDSTONE);
-/* 108 */     ItemMeta rd12 = rd1.getItemMeta();
-/* 109 */     rd12.setDisplayName(Main.messages.getString("1v1LeaveItemName").replace("&", "§"));
-/* 110 */     rd1.setItemMeta(rd12);
-/*     */     
-/* 112 */     p.getInventory().setItem(0, v1);
-/* 113 */     p.getInventory().setItem(8, rd1);
-/*     */     
-/* 115 */     Cooldown.remove(p);API.vida(p);
-/*     */     
-/* 117 */     p.setExp(0.0F);
-/* 118 */     p.setLevel(0);
-/* 119 */     Habilidade.setAbility(p, Main.cfg_x1.getString("x1.ability"));
+    
+String worldName = Main.cfg_x1.getString("x1.coords.spawn.world");
+    org.bukkit.World w = worldName == null ? null : Bukkit.getWorld(worldName);
+    if (w == null || fighting(p) || Sumo.fighting(p)
+            || me.RafaelAulerDeMeloAraujo.SpecialAbility.Gladiator.fighting(p)
+            || !me.RafaelAulerDeMeloAraujo.SpecialAbility.Join.game.contains(p.getName())) return;
+    Sumo.forget(p);
+    p.setGameMode(org.bukkit.GameMode.SURVIVAL);
+    inx1.add(p);
+    clearInvites(p.getName());
+   ;
+          Main.getFolia().getScheduler().teleportAsync(p, new Location(w, Main.cfg_x1.getDouble("x1.coords.spawn.x"), 
+      Main.cfg_x1.getDouble("x1.coords.spawn.y"), Main.cfg_x1.getDouble("x1.coords.spawn.z")));
+    p.getInventory().clear();
+    p.getInventory().setArmorContents(null);
+    
+    ItemStack v1 = new ItemStack(Material.BLAZE_ROD);
+    ItemMeta v12 = v1.getItemMeta();
+    v12.setDisplayName(Main.messages.getString("1v1InviteItemName").replace("&", "§"));
+    v1.setItemMeta(v12);
+    ItemStack rd1 = new ItemStack(Material.REDSTONE);
+    ItemMeta rd12 = rd1.getItemMeta();
+    rd12.setDisplayName(Main.messages.getString("1v1LeaveItemName").replace("&", "§"));
+    rd1.setItemMeta(rd12);
+    
+    p.getInventory().setItem(0, v1);
+    p.getInventory().setItem(8, rd1);
+    
+    Cooldown.remove(p);API.vida(p);
+    
+    p.setExp(0.0F);
+    p.setLevel(0);
+    Habilidade.setAbility(p, Main.cfg_x1.getString("x1.ability", "X1"));
 NewKitMenu.playSound(p, Main.getInstace().getConfig().getString("Sound.1v1"), 1.0F, 1.0F);  }
-/*     */   
-/*     */ 
-/*     */   public static void set1v1(Player p)
-/*     */   {
-/* 125 */     p.getInventory().clear();
-/* 126 */     p.getInventory().setArmorContents(null);
-/* 127 */     ItemStack dima = new ItemStack(Material.DIAMOND_SWORD);
-/* 128 */     ItemMeta souperaa = dima.getItemMeta();
-/* 129 */     souperaa.setDisplayName("§cSword");
-/* 130 */     dima.setItemMeta(souperaa);
-/* 131 */     p.getInventory().addItem(new ItemStack[] { dima });
-/* 132 */     p.getInventory().setHelmet(new ItemStack(Material.IRON_HELMET));
-/* 133 */     p.getInventory().setChestplate(new ItemStack(Material.IRON_CHESTPLATE));
-/* 134 */     p.getInventory().setLeggings(new ItemStack(Material.IRON_LEGGINGS));
-/* 135 */     p.getInventory().setBoots(new ItemStack(Material.IRON_BOOTS));
-/*     */     
-/* 137 */     ItemStack sopa = new ItemStack(Material.MUSHROOM_STEW);
-/* 138 */     ItemMeta sopas = sopa.getItemMeta();
-/* 139 */     sopas.setDisplayName("§6Soup");
-/* 140 */     sopa.setItemMeta(sopas);
+  
+
+  public static void set1v1(Player p)
+  {
+    p.getInventory().clear();
+    p.getInventory().setArmorContents(null);
+    ItemStack dima = new ItemStack(Material.DIAMOND_SWORD);
+    ItemMeta souperaa = dima.getItemMeta();
+    souperaa.setDisplayName("§cSword");
+    dima.setItemMeta(souperaa);
+    p.getInventory().addItem(new ItemStack[] { dima });
+    p.getInventory().setHelmet(new ItemStack(Material.IRON_HELMET));
+    p.getInventory().setChestplate(new ItemStack(Material.IRON_CHESTPLATE));
+    p.getInventory().setLeggings(new ItemStack(Material.IRON_LEGGINGS));
+    p.getInventory().setBoots(new ItemStack(Material.IRON_BOOTS));
+    
+    ItemStack sopa = new ItemStack(Material.MUSHROOM_STEW);
+    ItemMeta sopas = sopa.getItemMeta();
+    sopas.setDisplayName("§6Soup");
+    sopa.setItemMeta(sopas);
 Habilidade.setAbility(p, "1v1Fight");
-/* 141 */     for (int i = 0; i <= 7; i++) {
-/* 142 */       p.getInventory().addItem(new ItemStack[] { sopa });
-/* 143 */       p.updateInventory();
-/*     */     }
-/*     */   }
-/*     */   @EventHandler
-/*     */   public void cmdT(PrepareItemCraftEvent  e) {
+    for (int i = 0; i <= 7; i++) {
+      p.getInventory().addItem(new ItemStack[] { sopa });
+      p.updateInventory();
+    }
+  }
+  @EventHandler
+  public void cmdT(PrepareItemCraftEvent  e) {
 	 for (HumanEntity entity : e.getViewers()) {
         if (entity instanceof Player) {
             Player p = (Player) entity;
-/* 200 */     if (inx1.contains(p)) {
+    if (inx1.contains(p)) {
 	ItemStack air = new ItemStack(Material.AIR);
 	e.getInventory().setResult(air);
-/*     */     }
+    }
         }
 	 }
 }
 @EventHandler
-/*     */   public void cmfdT(PlayerDropItemEvent  e) {
+  public void cmfdT(PlayerDropItemEvent  e) {
 	if (e.getItemDrop().getItemStack() == new ItemStack(Material.DIAMOND_SWORD) || e.getItemDrop().getItemStack() == new ItemStack(Material.IRON_SWORD) || e.getItemDrop().getItemStack() == new ItemStack(Material.STONE_SWORD) || e.getItemDrop().getItemStack() == new ItemStack(Material.WOODEN_SWORD) || e.getItemDrop().getItemStack() == new ItemStack(Material.GOLDEN_SWORD)) {
 		if (lutadores.containsKey(e.getPlayer().getName())) {
 			e.setCancelled(true);
 		}
 	}
 }
-/*     */ 
-/*     */ 
-/*     */ 
-/*     */   public static void aceitar(Player p1, Player p2)
-/*     */   {
-	org.bukkit.World w1 = Bukkit.getServer().getWorld(Main.cfg_x1.getString("x1.coords.loc_1.world"));
-	org.bukkit.World w2 = Bukkit.getServer().getWorld(Main.cfg_x1.getString("x1.coords.loc_2.world"));
-/* 152 */      Main.getFolia().getScheduler().teleportAsync(p1, new Location(w1, Main.cfg_x1.getDouble("x1.coords.loc_1.x"), 
-/* 153 */       Main.cfg_x1.getDouble("x1.coords.loc_1.y"), Main.cfg_x1.getDouble("x1.coords.loc_1.z"), 
-/* 154 */       Float.valueOf((float)Main.cfg_x1.getDouble("x1.coords.loc_1.yaw")).floatValue(), Float.valueOf((float)Main.cfg_x1.getDouble("x1.coords.loc_1.pitch")).floatValue()));
-/* 155 */      Main.getFolia().getScheduler().teleportAsync(p2,new Location(w2, Main.cfg_x1.getDouble("x1.coords.loc_2.x"), 
-/* 156 */       Main.cfg_x1.getDouble("x1.coords.loc_2.y"), Main.cfg_x1.getDouble("x1.coords.loc_2.z"), 
-/* 157 */       Float.valueOf((float)Main.cfg_x1.getDouble("x1.coords.loc_2.yaw")).floatValue(), Float.valueOf((float)Main.cfg_x1.getDouble("x1.coords.loc_2.pitch")).floatValue()));
-/*     */     
-/* 159 */     set1v1(p1);
-/* 160 */     set1v1(p2);
-frezze.add(p1);
-frezze.add(p2);
-/* 161 */     lutadores.put(p1.getName(), p2.getName());
-/* 162 */     lutadores.put(p2.getName(), p1.getName());
-/* 163 */     convites.remove(p1.getName());
-/* 164 */     for (Player pp : Bukkit.getOnlinePlayers()) {
-/* 165 */       p1.hidePlayer(pp);
-/*     */     }
-/* 167 */     hide.add(p1);
-/* 168 */     for (Player pp : Bukkit.getOnlinePlayers()) {
-/* 169 */       p2.hidePlayer(pp);
-/*     */     }
-/* 171 */     hide.add(p2);
-/* 172 */     p1.showPlayer(p2);
-/* 173 */     p2.showPlayer(p1);
-/* 174 */     p1.updateInventory();
-/* 175 */     p2.updateInventory();
-/* 176 */     p2.sendMessage(Main.cfg_x1.getString("x1.msg.invite_accept").replace("$player$", p1.getName()).replace("&", "§"));
-/* 177 */     p1.sendMessage(Main.cfg_x1.getString("x1.msg.guest_accept").replace("$player$", p2.getName()).replace("&", "§"));
-NewKitMenu.playSound(p1, Main.getInstace().getConfig().getString("Sound.1v1"), 1.0F, 1.0F); 
-NewKitMenu.playSound(p2, Main.getInstace().getConfig().getString("Sound.1v1"), 1.0F, 1.0F);
-Main.getFolia().getScheduler().runAtEntityLater(p1, () -> {
-    TitleAPI.sendTitle(p1, 10, 10, 10, "§4§l3", "");
-    TitleAPI.sendTitle(p2, 10, 10, 10, "§4§l3", "");
-    NewKitMenu.playSound(p1, Main.getInstace().getConfig().getString("Sound.1v1"), 1.0F, 1.0F);
-}, 20L);
-Main.getFolia().getScheduler().runAtEntityLater(p1, () -> {
-    TitleAPI.sendTitle(p1, 10, 10, 10, "§6§l2", "");
-    TitleAPI.sendTitle(p2, 10, 10, 10, "§6§l2", "");
-    NewKitMenu.playSound(p1, Main.getInstace().getConfig().getString("Sound.1v1"), 1.0F, 1.0F);
-}, 40L);
-Main.getFolia().getScheduler().runAtEntityLater(p1, () -> {
-    TitleAPI.sendTitle(p1, 10, 10, 10, "§2§l1", "");
-    TitleAPI.sendTitle(p2, 10, 10, 10, "§2§l1", "");
-    NewKitMenu.playSound(p1, Main.getInstace().getConfig().getString("Sound.1v1"), 1.0F, 1.0F);
-}, 60L);
-Main.getFolia().getScheduler().runAtEntityLater(p1, () -> {
-    TitleAPI.sendTitle(p1, 10, 10, 10, "§a§lGO", "");
-    TitleAPI.sendTitle(p2, 10, 10, 10, "§a§lGO" , "");
-    NewKitMenu.playSound(p1, Main.getInstace().getConfig().getString("Sound.1v1"), 1.0F, 1.0F);
-}, 80L);
-/*     */     Main.getFolia().getScheduler().runAtEntityLater(p1, () -> {
-    frezze.remove(p1);
-    frezze.remove(p2);
-}, 80L);
-/*     */   
-/*     */   }
-/*     */   
+
+
+
+  public static void aceitar(Player p1, Player p2) {
+    if (!eligible(p1) || !eligible(p2) || p1.equals(p2)) return;
+    if (Main.getFolia().isFolia()) {
+        p2.sendMessage("§cThis arena is currently supported on Paper only.");
+        return;
+    }
+    Location first = arenaLocation("loc_1"), second = arenaLocation("loc_2");
+    if (first == null || second == null || !first.getWorld().equals(second.getWorld())) {
+        p2.sendMessage("§cArena is not configured.");
+        return;
+    }
+    RoundRegistry.Round round = ROUNDS.reserve(p1.getUniqueId(), p2.getUniqueId());
+    if (round == null) { p2.sendMessage("§cArena is occupied."); return; }
+    clearInvites(p1.getName());
+    clearInvites(p2.getName());
+    lutadores.put(p1.getName(), p2.getName());
+    lutadores.put(p2.getName(), p1.getName());
+    frezze.add(p1); frezze.add(p2);
+    try {
+        // Paper main-thread teleport keeps reservation and both teleports in one
+        // execution turn; an async completion from an old round cannot move players.
+        if (!p1.teleport(first) || !p2.teleport(second) || !eligible(p1) || !eligible(p2)) {
+            if (endRound(round,p1,p2)) { returnWaiting(p1); returnWaiting(p2); }
+            return;
+        }
+        set1v1(p1); set1v1(p2);
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (!online.equals(p1) && !online.equals(p2)) {
+                p1.hidePlayer(Main.getInstance(), online);
+                p2.hidePlayer(Main.getInstance(), online);
+            }
+        }
+        hide.add(p1); hide.add(p2);
+        p1.showPlayer(Main.getInstance(), p2);
+        p2.showPlayer(Main.getInstance(), p1);
+        countdown(round,p1,p2,3);
+    } catch (RuntimeException ex) {
+        if (endRound(round, p1, p2)) { returnWaiting(p1); returnWaiting(p2); }
+        Main.getInstance().getLogger().warning("Could not prepare X1 arena: " + ex.getMessage());
+    }
+}
+private static Location arenaLocation(String name) {
+    String key = "x1.coords." + name + ".";
+    String world = Main.cfg_x1.getString(key + "world");
+    org.bukkit.World w = world == null ? null : Bukkit.getWorld(world);
+    if (w == null) return null;
+    return new Location(w, Main.cfg_x1.getDouble(key+"x"), Main.cfg_x1.getDouble(key+"y"),
+        Main.cfg_x1.getDouble(key+"z"), (float)Main.cfg_x1.getDouble(key+"yaw"), (float)Main.cfg_x1.getDouble(key+"pitch"));
+}
+private static void countdown(RoundRegistry.Round round, Player p1, Player p2, int remaining) {
+    if (!ROUNDS.current(round)) return;
+    if (!p1.isOnline() || !p2.isOnline() || p1.isDead() || p2.isDead()) {
+        if (endRound(round,p1,p2)) { returnWaiting(p1); returnWaiting(p2); }
+        return;
+    }
+    if (remaining == 0) {
+        if (!ROUNDS.start(round)) return;
+        frezze.remove(p1); frezze.remove(p2);
+    }
+    String title = remaining == 0 ? "§a§lGO!" : "§e§l" + remaining;
+    for (Player player : new Player[]{p1,p2}) {
+        TitleAPI.sendTitle(player, 10, 10, 10, title, "");
+        NewKitMenu.playSound(player, Main.getInstance().getConfig().getString("Sound.1v1"), 1, 1);
+    }
+    if (remaining > 0) Main.getFolia().getScheduler().runAtEntityLater(p1,
+        () -> countdown(round,p1,p2,remaining-1),20L);
+}
+
 @EventHandler
-/*     */   public void entrar(PlayerMoveEvent e)
-/*     */   {
-/* 193 */     if (frezze.contains(e.getPlayer())) {
-	e.setCancelled(true);
-/*     */     }
-/*     */   }
-/*     */   @EventHandler
-/*     */   public void interact(PlayerInteractEvent e) {
-/* 182 */     if ((Habilidade.getAbility(e.getPlayer()).equalsIgnoreCase(Main.cfg_x1.getString("x1.ability"))) && 
-/* 183 */       (((e.getAction() == Action.RIGHT_CLICK_AIR) || (e.getAction() == Action.RIGHT_CLICK_BLOCK))&& 
-/* 184 */       (e.getPlayer().getItemInHand().getType().equals(Material.REDSTONE)))) {
+  public void entrar(PlayerMoveEvent e)
+  {
+    if (frezze.contains(e.getPlayer()) && !(e instanceof org.bukkit.event.player.PlayerTeleportEvent) && e.getTo() != null && (e.getFrom().getX() != e.getTo().getX() || e.getFrom().getY() != e.getTo().getY() || e.getFrom().getZ() != e.getTo().getZ())) {
+        e.setCancelled(true);
+    }
+  }
+  @EventHandler
+  public void interact(PlayerInteractEvent e) {
+    if ((Habilidade.getAbility(e.getPlayer()).equalsIgnoreCase(Main.cfg_x1.getString("x1.ability"))) && 
+      (((e.getAction() == Action.RIGHT_CLICK_AIR) || (e.getAction() == Action.RIGHT_CLICK_BLOCK))&& 
+      (e.getPlayer().getItemInHand().getType().equals(Material.REDSTONE)))) {
 	            e.setCancelled(true);
-/* 185 */       sair1v1(e.getPlayer());
-/*     */     }
-/*     */   }
-/*     */   
-/*     */ 
-/*     */   @EventHandler
-/*     */   public void entrar(PlayerJoinEvent e)
-/*     */   {
-/* 193 */     for (Player p : hide) {
-/* 194 */       p.hidePlayer(e.getPlayer());
-/*     */     }
-/*     */   }
-/*     */   
-/*     */   @EventHandler
-/*     */   public void cmd(PlayerCommandPreprocessEvent e) {
-/* 200 */     if (Habilidade.getAbility(e.getPlayer()).equalsIgnoreCase(Main.cfg_x1.getString("x1.ability"))) {
-/* 201 */       e.getPlayer().sendMessage(Main.cfg_x1.getString("x1.msg.no_cmd").replace("&", "§"));
-/* 202 */       e.setCancelled(true);
-/* 203 */       return;
-/*     */     }
-/*     */   }
-/*     */   
-/*     */   @EventHandler
-/*     */   public void kick(PlayerQuitEvent e) {
-/* 209 */     if (lutadores.containsKey(e.getPlayer().getName())) {
-/* 210 */       Player matou = Bukkit.getServer().getPlayerExact((String)lutadores.get(e.getPlayer().getName()));
-/* 211 */       Player perdedor = e.getPlayer();
-if (matou != null) {
-/* 212 */       matou.sendMessage(Main.cfg_x1.getString("x1.msg.disconect").replace("&", "§"));
+      sair1v1(e.getPlayer());
+    }
+  }
+  
+
+  @EventHandler
+  public void entrar(PlayerJoinEvent e)
+  {
+    for (Player p : hide) {
+      p.hidePlayer(Main.getInstance(), e.getPlayer());
+    }
+  }
+  
+  @EventHandler
+  public void cmd(PlayerCommandPreprocessEvent e) {
+    if (Habilidade.getAbility(e.getPlayer()).equalsIgnoreCase(Main.cfg_x1.getString("x1.ability"))) {
+      e.getPlayer().sendMessage(Main.cfg_x1.getString("x1.msg.no_cmd").replace("&", "§"));
+      e.setCancelled(true);
+      return;
+    }
+  }
+  
+  @EventHandler
+  public void kick(PlayerQuitEvent e) { disconnect(e.getPlayer()); }
+
+@EventHandler
+  public void morrer(PlayerDeathEvent event) {
+    Player loser = event.getEntity();
+    RoundRegistry.Round round = ROUNDS.current(loser.getUniqueId());
+    if (round == null) return;
+    Player winner = opponent(round, loser);
+    boolean award = ROUNDS.live(round) && winner != null && winner.isOnline();
+    if (!endRound(round, loser, winner)) return;
+    event.getDrops().clear();
+    event.setDroppedExp(0);
+    if (award) recordResult(winner, loser);
+    returnWaiting(winner);
+    // The existing KitPvP respawn handler returns the deceased X1 player.
 }
-/* 213 */       hide.remove(perdedor);
-/* 214 */       hide.remove(matou);
-/* 215 */       for (Player pp : Bukkit.getOnlinePlayers()) {
-/* 216 */         matou.showPlayer(pp);
-/* 217 */         perdedor.showPlayer(pp);
-lutadores.remove(e.getPlayer().getName());
-/*     */       }
-/* 219 */       entrar1v1(matou);
-/*     */     }
-/*     */   }
-/*     */   
-/*     */   @EventHandler
-/*     */   public void kick(PlayerKickEvent e) {
-/* 225 */     if (lutadores.containsKey(e.getPlayer().getName())) {
-/* 226 */       Player matou = Bukkit.getServer().getPlayerExact((String)lutadores.get(e.getPlayer().getName()));
-/* 227 */       Player perdedor = e.getPlayer();
-/* 228 */       matou.sendMessage(Main.cfg_x1.getString("x1.msg.disconect").replace("&", "§"));
-/* 229 */       hide.remove(perdedor);
-/* 230 */       hide.remove(matou);
-/* 231 */       for (Player pp : Bukkit.getOnlinePlayers()) {
-/* 232 */         matou.showPlayer(pp);
-/* 233 */         perdedor.showPlayer(pp);
-lutadores.remove(e.getPlayer().getName());
-/*     */       }
-/* 235 */       entrar1v1(matou);
-/*     */     }
-/*     */   }
-/*     */   
-/*     */   @EventHandler
-/*     */   public void morrer(final PlayerDeathEvent e) throws IOException {
-/* 241 */     Player p = e.getEntity().getPlayer();
-/* 242 */     Player k = p.getKiller();
-if (p == null || k == null) {
-	return;
+private static void recordResult(Player winner, Player loser) {
+    try {
+        WavePlayer w = WaveBukkit.getPlayerManager().getPlayer(winner.getName());
+        WavePlayer l = WaveBukkit.getPlayerManager().getPlayer(loser.getName());
+        if (w == null || l == null || w.getPvp() == null || l.getPvp() == null) return;
+        w.getPvp().addWinsX1(1);
+        w.getPvp().setWinstreakx1(w.getPvp().getWinstreakx1() + 1);
+        l.getPvp().setWinstreakx1(0);
+        l.getPvp().setDeathsx1(l.getPvp().getDeathsx1() + 1);
+        WaveBukkit.getPlayerManager().getController().save(l);
+        WaveBukkit.getPlayerManager().getController().save(w);
+    } catch (Exception ex) {
+        Main.getInstance().getLogger().log(java.util.logging.Level.WARNING, "Could not persist X1 result", ex);
+    }
 }
-/* 243 */     if (!Habilidade.getAbility(p).equalsIgnoreCase("1v1Fight") && !Habilidade.getAbility(k).equalsIgnoreCase("1v1Fight")) {
-/* 244 */       return;
+
+@EventHandler
+  public void InteractItem(PlayerInteractEntityEvent event) {
+    Player sender = event.getPlayer();
+    if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND
+        || !(event.getRightClicked() instanceof Player target)
+        || sender.equals(target) || !eligible(sender) || !eligible(target)
+        || sender.getInventory().getItemInMainHand().getType() != Material.BLAZE_ROD) return;
+    event.setCancelled(true);
+    String from = sender.getName(), to = target.getName();
+    if (from.equals(convites.get(to))) { aceitar(target, sender); return; }
+    Object token = new Object();
+    if (inviteTokens.putIfAbsent(from, token) != null) {
+        sender.sendMessage(Main.cfg_x1.getString("x1.msg.invite_cooldown", "&cWait before inviting again.").replace('&','§'));
+        return;
+    }
+    convites.put(from,to);
+    sender.sendMessage(Main.cfg_x1.getString("x1.msg.invite", "&aInvited $player$.").replace("$player$",to).replace('&','§'));
+    target.sendMessage(Main.cfg_x1.getString("x1.msg.guest", "&a$player$ invited you.").replace("$player$",from).replace('&','§'));
+    Main.getFolia().getScheduler().runAtEntityLater(sender, () -> {
+        if (inviteTokens.remove(from, token)) convites.remove(from,to);
+    }, 80L);
 }
-/* 245 */     if ((e.getEntity() instanceof Player)) {
-/* 246 */       
-/* 247 */       p.setFireTicks(0);
-/* 248 */       for (PotionEffect effect : p.getActivePotionEffects())
-/* 249 */         p.removePotionEffect(effect.getType());
-/*     */     }
-/* 251 */     if (((p instanceof Player)) && ((k instanceof Player))) {
-/* 252 */       
-/* 253 */       p.setFireTicks(0);
-/* 254 */       for (PotionEffect effect : p.getActivePotionEffects())
-/* 255 */         p.removePotionEffect(effect.getType());
-/*     */     }
-/* 257 */     
-/*     */ 
-/*     */ 
-/*     */ 
-/*     */ 
-/*     */ 
-/*     */ 
-/*     */ 
-/*     */ 
-/*     */ 
-/*     */ 
-/*     */ 
-/*     */ 
-/*     */ 
-/*     */ 
-/*     */ 
-WavePlayer k1 = WaveBukkit.getInstance().getPlayerManager().getPlayer(k.getName());
-WavePlayer m = WaveBukkit.getInstance().getPlayerManager().getPlayer(p.getName());
-k1.getPvp().addWinsX1(1);
-m.getPvp().setWinstreakx1(0);
-k1.getPvp().setWinstreakx1(k1.getPvp().getWinstreakx1() + 1);
-m.getPvp().setDeathsx1(m.getPvp().getDeathsx1() + 1);
-WaveBukkit.getInstance().getPlayerManager().getController().save(m);
-WaveBukkit.getInstance().getPlayerManager().getController().save(k1);
-/*     */ 
-/*     */ 
-/*     */ 
-/*     */ 
-/*     */ 
-/*     */ 
-/* 280 */     Main.getFolia().getScheduler().runLater(()  -> {
 
-/* 262 */           Player matou = Bukkit.getServer()
-/* 263 */             .getPlayerExact((String)X1.lutadores.get(e.getEntity().getPlayer().getName()));
-/* 264 */           Player morreu = e.getEntity().getPlayer();
-/* 265 */           morreu.spigot().respawn();
-/* 266 */           X1.lutadores.remove(morreu.getName());
-/* 267 */           X1.lutadores.remove(matou.getName());
-Bukkit.getConsoleSender().sendMessage("§b" + morreu.getName() + " has been killed by " + matou.getName() + " on kitpvp 1v1");
-/* 268 */           X1.hide.remove(matou);
-/* 269 */           X1.hide.remove(morreu);
-/* 270 */           X1.entrar1v1(matou);
-/* 271 */           X1.entrar1v1(morreu);
-/* 272 */           morreu.updateInventory();
-/* 273 */           matou.updateInventory();
-/* 274 */           for (Player online : Bukkit.getOnlinePlayers()) {
-/* 275 */             morreu.showPlayer(online);
-/* 276 */             matou.showPlayer(online);
-/*     */           }
-/*     */               // código
-}, 5L);
-/*     */     }
-/*     */   
-/*     */   
-/*     */   @EventHandler
-/*     */   public void InteractItem(PlayerInteractEntityEvent e)
-/*     */   {
-/* 287 */     if ((Habilidade.getAbility(e.getPlayer()).equalsIgnoreCase(Main.cfg_x1.getString("x1.ability"))) && 
-/* 288 */       ((e.getRightClicked() instanceof Player)) && 
-/* 289 */       (e.getPlayer().getItemInHand().getType() == Material.BLAZE_ROD)) {
-/* 290 */       final Player p = e.getPlayer();
-/* 291 */       Player target = (Player)e.getRightClicked();
-/* 292 */       if (convites.containsKey(target.getName())) {
-/* 293 */         if (((String)convites.get(target.getName())).equalsIgnoreCase(p.getName())) {
-/* 294 */           aceitar(target, p);
-/* 295 */         } else if (!convites.containsKey(p.getName())) {
-/* 296 */           p.sendMessage(Main.cfg_x1.getString("x1.msg.invite").replace("$player$", target.getName()).replace("&", "§"));
-/* 297 */           target.sendMessage(
-/* 298 */             Main.cfg_x1.getString("x1.msg.guest").replace("$player$", p.getName()).replace("&", "§"));
-/* 299 */           convites.put(p.getName(), target.getName());
-/* 300 */           Main.getFolia().getScheduler().runLater(() -> {
-    // código
-
-/*     */           {
-/* 304 */               if (X1.convites.containsKey(p.getName())) {
-/* 305 */                 X1.convites.remove(p.getName());
-/*     */               }
-/*     */             }}, 80L);
-/*     */         } else {
-/* 310 */           p.sendMessage(Main.cfg_x1.getString("x1.msg.invite_cooldown").replace("&", "§"));
-/*     */         }
-/* 312 */       } else if (!convites.containsKey(p.getName())) {
-/* 313 */         p.sendMessage(Main.cfg_x1.getString("x1.msg.invite").replace("$player$", target.getName()).replace("&", "§"));
-/* 314 */         target.sendMessage(Main.cfg_x1.getString("x1.msg.guest").replace("$player$", p.getName()).replace("&", "§"));
-/* 316 */         convites.put(p.getName(), target.getName());
-/* 317 */         Main.getFolia().getScheduler().runLater(() -> {
-/* 321 */             if (X1.convites.containsKey(p.getName())) {
-/* 322 */               X1.convites.remove(p.getName());
-/*     */             }
-/*     */           }
-/*     */             , 80L);
-/*     */       } else {
-/* 327 */         p.sendMessage(Main.cfg_x1.getString("x1.msg.invite_cooldown").replace("&", "§"));
-/*     */       }
-/*     */     }
-
-/*     */   }
-/*     */   
-/*     */ 
-/*     */ 
-/*     */   private static ItemStack make(Material material, int amount, int shrt, String displayName, List<String> lore)
-/*     */   {
-/* 336 */     ItemStack item = new ItemStack(material, amount, (short)shrt);
-/* 337 */     ItemMeta meta = item.getItemMeta();
-/* 338 */     meta.setDisplayName(displayName);
-/* 339 */     meta.setLore(lore);
-/* 340 */     item.setItemMeta(meta);
-/* 341 */     return item;
-/*     */   }
-/*     */ }
+private static ItemStack make(Material material, int amount, int shrt, String displayName, List<String> lore)
+  {
+    ItemStack item = new ItemStack(material, amount, (short)shrt);
+    ItemMeta meta = item.getItemMeta();
+    meta.setDisplayName(displayName);
+    meta.setLore(lore);
+    item.setItemMeta(meta);
+    return item;
+  }
+}
 
 
-/* Location:              D:\Desktop\video\Minhas Coisas do Desktop\KP-PVPvB12 (1).jar!\me\RafaelAulerDeMeloAraujo\X1\X1.class
- * Java compiler version: 8 (52.0)
- * JD-Core Version:       0.7.1
- */
+

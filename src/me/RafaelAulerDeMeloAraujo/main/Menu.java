@@ -6,6 +6,8 @@ import java.util.ArrayList;
 /*     */ import java.util.Arrays;
 /*     */ import java.util.List;
 import java.util.Objects;
+import java.io.IOException;
+import me.RafaelAulerDeMeloAraujo.session.ReturnLocations;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -46,6 +48,7 @@ import me.RafaelAulerDeMeloAraujo.SpecialAbility.API;
 /*     */ import me.RafaelAulerDeMeloAraujo.SpecialAbility.Deshfire;
 import me.RafaelAulerDeMeloAraujo.SpecialAbility.Gladiator;
 /*     */ import me.RafaelAulerDeMeloAraujo.SpecialAbility.Habilidade;
+import me.RafaelAulerDeMeloAraujo.SpecialAbility.Phantom;
 /*     */ import me.RafaelAulerDeMeloAraujo.SpecialAbility.Join;
 import me.RafaelAulerDeMeloAraujo.SpecialAbility.NewKitMenu;
 import me.RafaelAulerDeMeloAraujo.SpecialAbility.PlayerLevelUPEvent;
@@ -432,17 +435,13 @@ Bukkit.getConsoleSender().sendMessage("Putting " + p.getName() + " back on KITPV
 	/*     */ 
 }
 /*     */   
-@EventHandler
-/*     */   public void onLeave2(PlayerQuitEvent e)
-/*     */   {
-/* 117 */     Player p = e.getPlayer();
-if (X1.inx1.contains(p)) {
-	X1.sair1v1(p);
-}
-}
 /*     */  @EventHandler(priority = EventPriority.HIGHEST)
 public void onLeave(PlayerQuitEvent e) {
     Player p = e.getPlayer();
+    Join.cancelPendingLeave(p);
+    Phantom.finishFlightOnQuit(p);
+    me.RafaelAulerDeMeloAraujo.SpecialAbility.DashAbility.restoreBeforeQuit(p);
+    Habilidade.clearTransientState(p);
     String name = p.getName();
 
     if (!Join.game.contains(name)) {
@@ -464,50 +463,44 @@ public void onLeave(PlayerQuitEvent e) {
 
     // Guarda somente a localização para o retorno no próximo login.
     if (Join.saveworld.containsKey(name)) {
-    	Join. pendingReturnOnJoin.add(name);
+        Join.pendingReturnOnJoin.add(name);
+        try {
+            ReturnLocations.save(p.getUniqueId(), Join.saveworld.get(name));
+        } catch (IOException ex) {
+            main.getLogger().log(java.util.logging.Level.WARNING, "Could not persist return location for " + p.getUniqueId(), ex);
+        }
     }
 
     // Os itens já foram restaurados; preserva a localização pendente.
     Join.clearSavedState(name, true);
 }
 @EventHandler
-public void restoreLocationAfterQuit(PlayerJoinEvent e) {
-    Player p = e.getPlayer();
-    String name = p.getName();
-
-    if (!Join.pendingReturnOnJoin.contains(name)) {
+public void restoreLocationAfterQuit(PlayerJoinEvent event) {
+    Player player = event.getPlayer();
+    String name = player.getName();
+    Location destination = Join.pendingReturnOnJoin.contains(name) ? Join.saveworld.get(name) : null;
+    try {
+        if (destination == null) destination = ReturnLocations.load(player.getUniqueId());
+    } catch (IOException ex) {
+        Join.pendingReturnOnJoin.add(name);
+        main.getLogger().log(java.util.logging.Level.WARNING, "Could not load return location for " + player.getUniqueId(), ex);
+        player.sendMessage("§cYour previous location could not be restored. Contact an administrator.");
         return;
     }
-
-    Location target = Join.saveworld.get(name);
-
-    if (target == null || target.getWorld() == null) {
-        Main.plugin.getLogger().warning(
-                "Não foi possível restaurar a localização de " + name
-        );
-        return;
-    }
-
-    Main.getFolia().getScheduler()
-            .teleportAsync(p, target.clone())
-            .whenComplete((success, error) -> {
-                if (error != null || !Boolean.TRUE.equals(success)) {
-                    Main.plugin.getLogger().warning(
-                            "Falha ao retornar " + name
-                                    + " à localização original."
-                    );
-                    return;
-                }
-
-                Main.getFolia().getScheduler().runAtEntity(p, task -> {
-                    if (!p.isOnline()) {
-                        return;
-                    }
-
-                    Join.saveworld.remove(name, target);
-                    Join.pendingReturnOnJoin.remove(name);
-                });
-                });
+    if (destination == null || destination.getWorld() == null) return;
+    Join.pendingReturnOnJoin.add(name);
+    final Location target = destination.clone();
+    Main.getFolia().getScheduler().teleportAsync(player, target)
+        .whenComplete((success, error) -> Main.getFolia().getScheduler().runAtEntity(player, task -> {
+            if (!player.isOnline() || error != null || !Boolean.TRUE.equals(success)) return;
+            try {
+                ReturnLocations.delete(player.getUniqueId());
+                Join.clearSavedState(name, false);
+            } catch (IOException ex) {
+                main.getLogger().log(java.util.logging.Level.WARNING, "Could not clear return journal for " + player.getUniqueId(), ex);
+                player.sendMessage("§cYour return could not be confirmed. Contact an administrator.");
+            }
+        }));
 }
 @EventHandler
 /*     */   public void onEventt(PlayerJoinEvent e)
@@ -518,46 +511,8 @@ public void restoreLocationAfterQuit(PlayerJoinEvent e) {
      }
 }
 /*     */   
-/*     */   @EventHandler
-/*     */   public void onLeave(PlayerKickEvent e)
-/*     */   {
-	
-/* 128 */     Player p = e.getPlayer();
-/*     */     if (Join.game.contains(p.getName()) && !Main.plugin.getConfig().getBoolean("bungeemode") && !Main.plugin.getConfig().getBoolean("PlayersRemainOnKitPvPOnLeave")) {
-	/*     */ 
-	/*     */ 
-	/* 133 */    	/* 279 */       Habilidade.removeAbility(p);
-	/* 280 */       Deshfire.Armadura.remove(p.getName());
-	/* 281 */       Deshfire.Armadura2.remove(p.getName());
-	/* 282 */       Deshfire.cooldownm.remove(p);
-	/* 283 */       Join.game.remove(p.getName());
-
-	/*     */ 
-	/*     */ 
-	/*     */ 
-	/* 302 */       Cooldown.remove(p);
-	/* 303 */       p.sendMessage(String.valueOf(this.main.getConfig().getString("Prefix").replace("&", "§")) + String.valueOf(this.main.getConfig().getString("Message.KitPvpLeave-Message").replace("&", "§")));
-	/* 304 */       p.getInventory().clear();	/*  90 */    
-	/*  90 */     Main.getFolia().getScheduler()
-    .teleportAsync(p, (Location)Join.saveworld.get(p.getName()))
-    .thenRun(() -> {
-        p.setFoodLevel(20);
-
-    	/* 306 */       p.getInventory().setContents((ItemStack[])Join.saveinv.get(p.getName()));
-    	/* 307 */       p.setGameMode((GameMode)Join.savegamemode.get(p.getName()));
-    	p.setLevel(Join.savelevel.get(p.getName()));
-    	p.setFoodLevel(Join.savehunger.get(p.getName()));
-    	p.setRemainingAir(Join.saveair.get(p.getName()));
-
-    	API.tirarEfeitos(p);
-    	/* 308 */       p.getInventory().setArmorContents((ItemStack[])Join.savearmor.get(p.getName()));
-
-    });
-}
-/*     */   } 
-
-/*     */ 
-/*     */   private ItemStack make(Material material, int amount, int shrt, String displayName, List<String> lore)
+/*     */   // PlayerQuitEvent handles both normal disconnects and kicks after they actually occur.
+    private ItemStack make(Material material, int amount, int shrt, String displayName, List<String> lore)
 /*     */   {
 /* 237 */     ItemStack item = new ItemStack(material, amount, (short)shrt);
 /* 238 */     ItemMeta meta = item.getItemMeta();
@@ -646,57 +601,21 @@ public void restoreLocationAfterQuit(PlayerJoinEvent e) {
 /*     */     }
 /*     */   }
 @EventHandler
-/*     */   public void quickcommand3f(PlayerChangedWorldEvent e) {
-	if (e.getFrom().equals(Bukkit.getWorld(Main.plugin.getConfig().getString("Spawn.World"))) && Join.game.contains(e.getPlayer().getName())) {
-Player p = e.getPlayer();
-if (Main.getInstance().getConfig().getBoolean("DisableWorldLeaveKitPvPEvent")) {
-	return;
+/*     */   public void quickcommand3f(PlayerChangedWorldEvent event) {
+    Player player = event.getPlayer();
+    String world = main.getConfig().getString("Spawn.World");
+    if (world == null || !event.getFrom().getName().equals(world)
+            || !Join.game.contains(player.getName())
+            || main.getConfig().getBoolean("DisableWorldLeaveKitPvPEvent")
+            || main.getConfig().getBoolean("PlayersRemainOnKitPvPOnLeave")
+            || main.getConfig().getBoolean("bungeemode")
+            || player.getGameMode() == GameMode.SPECTATOR) return;
+    if (!Join.isLeaving(player) && !X1.participating(player)
+            && !me.RafaelAulerDeMeloAraujo.X1.Sumo.participating(player)
+            && !Gladiator.fighting(player)) new Join(main).leaveKitPvP(player);
 }
-if (Main.plugin.getConfig().getBoolean("PlayersRemainOnKitPvPOnLeave")) {
-	return;
-}
-    	if (p.getGameMode().equals(GameMode.SPECTATOR)) {
-    		return;
-    	}
-    	if (Main.plugin.getConfig().getBoolean("bungeemode")) {
-    		return;
-    	}
-    	/* 279 */       Habilidade.removeAbility(p);
-    	/* 280 */       Deshfire.Armadura.remove(p);
-    	/* 281 */       Deshfire.Armadura2.remove(p);
-    	/* 282 */       Deshfire.cooldownm.remove(p);
-    	/* 283 */       Join.game.remove(p.getName());
 
-    	/*     */ 
-    	/*     */ 
-    	/*     */ 
-    	/* 302 */       Cooldown.remove(p);
-    	/* 303 */       p.sendMessage(String.valueOf(this.main.getConfig().getString("Prefix").replace("&", "§")) + String.valueOf(this.main.getConfig().getString("Message.KitPvpLeave-Message").replace("&", "§")));
-    	/* 304 */       p.getInventory().clear();
-    	/*  90 */     Main.getFolia().getScheduler()
-        .teleportAsync(p, (Location)Join.saveworld.get(p.getName()))
-        .thenRun(() -> {
-            p.setFoodLevel(20);
-
-        	/* 306 */       p.getInventory().setContents((ItemStack[])Join.saveinv.get(p.getName()));
-        	/* 307 */       p.setGameMode((GameMode)Join.savegamemode.get(p.getName()));
-        	p.setLevel(Join.savelevel.get(p.getName()));
-        	p.setFoodLevel(Join.savehunger.get(p.getName()));
-        	p.setRemainingAir(Join.saveair.get(p.getName()));
-        	TitleAPI.sendTitle(p, Integer.valueOf(40), Integer.valueOf(80), Integer.valueOf(40), this.main.getConfig().getString("Title.LeaveTitle"), this.main.getConfig().getString("Title.LeaveSubTitle"));
-        	API.tirarEfeitos(p);
-        	/* 308 */       p.getInventory().setArmorContents((ItemStack[])Join.savearmor.get(p.getName()));
-
-        });
-    	/*     */   
-          NewKitMenu.playSound(p, this.main.getConfig().getString("Sound.CommandSounds"), 1.0F, 1.0F);
-	/*    */   }  }
-	
-
-/*     */   
-/*     */   
-/*     */ 
-/*     */   @EventHandler
+@EventHandler
 /*     */   public void quickcommand4(PlayerCommandPreprocessEvent e)
 /*     */   {
 /* 400 */     if (e.getMessage().equalsIgnoreCase("/kpkit")) {
@@ -724,7 +643,7 @@ if (Main.plugin.getConfig().getBoolean("PlayersRemainOnKitPvPOnLeave")) {
 		e.setCancelled(true);	
 		return;
 	}
-	if (X1.lutadores.containsKey(p.getName())) {
+	if (X1.fighting(p) || me.RafaelAulerDeMeloAraujo.X1.Sumo.fighting(p) || Gladiator.fighting(p)) {
 		p.sendMessage("§cYou are in combat!");
 		e.setCancelled(true);
 		return;
@@ -733,26 +652,10 @@ if (Main.plugin.getConfig().getBoolean("PlayersRemainOnKitPvPOnLeave")) {
 	 e.setCancelled(true);
 	 p.getInventory().clear();
 	 p.setHealth(1.0);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
+     X1.forget(p);
+     me.RafaelAulerDeMeloAraujo.X1.Sumo.forget(p);
 		/*     */       p.setGameMode(GameMode.SURVIVAL);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
 	 Cooldown.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
 	 API.darEfeito(p, PotionEffectType.SLOWNESS, 99, 6);
 	 Main.getFolia().getScheduler().runAtEntityLater(p, () -> {
 
@@ -767,8 +670,6 @@ if (Main.plugin.getConfig().getBoolean("PlayersRemainOnKitPvPOnLeave")) {
 	/*  77 */       me.RafaelAulerDeMeloAraujo.SpecialAbility.Cooldown.remove(p);
 	/*  78 */       Deshfire.cooldownm.remove(p);
 	/*  79 */       Deshfire.armadura.remove(p);
-	/*  80 */       Gladiator.lutando.remove(p);
-	/*  81 */       Gladiator.gladgladiator.remove(p);
 	/*  82 */       org.bukkit.World w = org.bukkit.Bukkit.getServer().getWorld(Main.plugin.getConfig().getString("Spawn.World"));
 	/*  83 */       double x = Main.plugin.getConfig().getDouble("Spawn.X");
 	/*  84 */       double y = Main.plugin.getConfig().getDouble("Spawn.Y");
@@ -872,73 +773,17 @@ public void onBauKit(PlayerInteractEvent e)
       NewKitMenu.playSound(p, "UI_BUTTON_CLICK", 1.0F, 1.0F);  }   	  }
 }
 @EventHandler
-public void onLeaveKit(PlayerInteractEvent e)
-{
-  Player p = e.getPlayer();
-  if ((p.getItemInHand().equals(Main.getInstance().getConfig().getItemStack("LeaveItem"))) && (p.getItemInHand().getItemMeta().hasDisplayName()) && !Habilidade.ContainsAbility(p) && Join.game.contains(p.getName()))
-  {
-    e.setCancelled(true);
-    if ((e.getAction() == Action.RIGHT_CLICK_AIR) || (e.getAction() == Action.RIGHT_CLICK_BLOCK))
-    {
-    	if ((!Join.game.contains(p.getName()))) {
-    		p.sendMessage(API.NomeServer + Main.messages.getString("MustBeInGame").replace("&", "§"));
-    		return;
-    	}
-    	if (p.getGameMode().equals(GameMode.SPECTATOR)) {
-    		p.sendMessage(API.NomeServer + Main.messages.getString("NeedToRespawn").replace("&", "§"));
-    		return;
-    	}
-    	if (Main.plugin.getConfig().getBoolean("bungeemode")) {
-    		p.sendMessage(API.NomeServer + Main.messages.getString("BungeeModeEnabled").replace("&", "§"));
-    		return;
-    	}
-    	/*     */       
-    	/*     */ 
-    	/*     */ 
-    	/*     */ 
-    	/*     */ 
-    	/*     */ 
-    	/* 279 */       Habilidade.removeAbility(p);
-    	/* 280 */       Deshfire.Armadura.remove(p);
-    	/* 281 */       Deshfire.Armadura2.remove(p);
-    	/* 282 */       Deshfire.cooldownm.remove(p);
-    	/* 283 */       Join.game.remove(p.getName());
-    	/*     */ 
-    	/*     */ 
-    	/* 133 */    	/* 279 */       Habilidade.removeAbility(p);
-    	/* 280 */       Deshfire.Armadura.remove(p.getName());
-    	/* 281 */       Deshfire.Armadura2.remove(p.getName());
-    	/* 282 */       Deshfire.cooldownm.remove(p);
-    	/* 283 */       Join.game.remove(p.getName());
-
-    	/*     */ 
-    	/*     */ 
-    	/*     */ 
-    	/* 302 */       Cooldown.remove(p);
-    	/* 303 */       p.sendMessage(String.valueOf(this.main.getConfig().getString("Prefix").replace("&", "§")) + String.valueOf(this.main.getConfig().getString("Message.KitPvpLeave-Message").replace("&", "§")));
-    	/* 304 */       p.getInventory().clear();	/*  90 */    
-    	/*  90 */     Main.getFolia().getScheduler()
-        .teleportAsync(p, (Location)Join.saveworld.get(p.getName()))
-        .thenRun(() -> {
-            p.setFoodLevel(20);
-
-        	/* 306 */       p.getInventory().setContents((ItemStack[])Join.saveinv.get(p.getName()));
-        	/* 307 */       p.setGameMode((GameMode)Join.savegamemode.get(p.getName()));
-        	p.setLevel(Join.savelevel.get(p.getName()));
-        	p.setFoodLevel(Join.savehunger.get(p.getName()));
-        	p.setRemainingAir(Join.saveair.get(p.getName()));
-
-
-            NewKitMenu.playSound(p, "UI_BUTTON_CLICK", 1.0F, 1.0F);  
-        	API.tirarEfeitos(p);
-        	/* 308 */       p.getInventory().setArmorContents((ItemStack[])Join.savearmor.get(p.getName()));
-
-        });
-    	API.tirarEfeitos(p);
-    }
-    	
-    
-  }
+public void onLeaveKit(PlayerInteractEvent event) {
+    Player player = event.getPlayer();
+    if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND
+            || (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK)
+            || !Join.game.contains(player.getName()) || Habilidade.ContainsAbility(player)) return;
+    ItemStack item = player.getInventory().getItemInMainHand();
+    ItemStack configured = main.getConfig().getItemStack("LeaveItem");
+    if (configured == null || !item.equals(configured) || !item.hasItemMeta() || !item.getItemMeta().hasDisplayName()) return;
+    event.setCancelled(true);
+    if (player.getGameMode() == GameMode.SPECTATOR || main.getConfig().getBoolean("bungeemode")) return;
+    new Join(main).leaveKitPvP(player);
 }
 @EventHandler
 public void onKit(PlayerInteractEvent e)

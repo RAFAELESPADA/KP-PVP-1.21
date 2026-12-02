@@ -2,13 +2,16 @@ name: KP-PVP
 main: me.RafaelAulerDeMeloAraujo.main.Main
 version: 'BUILD-207'
 author: Noleexy or Rafael Auler
+depend:
+  - Vault
+  - KPCore
 softdepend:
   - PlaceholderAPI
   - MVdWPlaceholderAPI
-  - Vault
   - PlayerPoints
-  - KPCore
   - WorldGuard
+  - DecentHolograms
+  - ajLeaderboards
 description: >-
   KitPvP plugin with kits, a shop with custom economy support, a unique 1v1 system,
   coins, scoreboard, kill/death/streak statistics, sponge launchpads, customizable

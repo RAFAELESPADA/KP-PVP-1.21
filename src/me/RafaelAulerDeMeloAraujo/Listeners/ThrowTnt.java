@@ -40,7 +40,7 @@ import me.RafaelAulerDeMeloAraujo.SpecialAbility.Habilidade;
 /* 32 */     Vector direction = handLocation.getDirection();
 /* 33 */     Entity entity = null;
 
-/* 34 */     if (((a.equals(Action.RIGHT_CLICK_AIR)) || (a.equals(Action.RIGHT_CLICK_BLOCK))) && (p.getItemInHand().getType() == Material.TNT) && Habilidade.getAbility(p) == "Bomber") {
+/* 34 */     if (((a.equals(Action.RIGHT_CLICK_AIR)) || (a.equals(Action.RIGHT_CLICK_BLOCK))) && (p.getItemInHand().getType() == Material.TNT) && Habilidade.is(p, "Bomber")) {
 
     if (Cooldown.add(p)) {
      event.setCancelled(true);

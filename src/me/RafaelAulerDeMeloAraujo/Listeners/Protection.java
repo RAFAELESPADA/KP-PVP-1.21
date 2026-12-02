@@ -1,63 +1,41 @@
 package me.RafaelAulerDeMeloAraujo.Listeners;
 
-
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
-
-import me.RafaelAulerDeMeloAraujo.SpecialAbility.Habilidade;
-import me.RafaelAulerDeMeloAraujo.SpecialAbility.Join;
+import me.RafaelAulerDeMeloAraujo.SpecialAbility.*;
 import me.RafaelAulerDeMeloAraujo.X1.X1;
+import me.RafaelAulerDeMeloAraujo.X1.Sumo;
 import me.RafaelAulerDeMeloAraujo.main.Main;
 
-
-public class Protection implements Listener {
-
-
-
-@EventHandler(priority = EventPriority.HIGHEST)
-public void onEntityDamageByEntity(final EntityDamageByEntityEvent event) {
-	if (Main.getInstance().getConfig().getBoolean("DisableKPSpawnProtection")) {
-		return;
-	}
-
-	if (event.getEntity() instanceof Player && (event.getDamager() instanceof Player)) {
-		boolean isCitizensNPC = event.getEntity().hasMetadata("NPC");
-		boolean isCitizensNPC2 = event.getDamager().hasMetadata("NPC");
-		if (isCitizensNPC) {
-			return;
-		}
-		if (isCitizensNPC2) {
-			return;
-		}
-	if (Join.game.contains(event.getEntity().getName()) && !Join.game.contains(event.getDamager().getName())) {
-		event.getDamager().sendMessage(ChatColor.BLUE + "You cannot attack " + event.getEntity().getName() + " because he is on kitpvp and you are not");
-		event.setCancelled(true);
-	}
-	if (!Join.game.contains(event.getEntity().getName()) && Join.game.contains(event.getDamager().getName())) {
-		event.getDamager().sendMessage(ChatColor.BLUE + "You cannot attack " + event.getEntity().getName() + " because you are on kitpvp and he is not");
-		event.setCancelled(true);
-	}
-	if (Join.game.contains(event.getEntity().getName()) && Join.game.contains(event.getDamager().getName()) && !X1.lutadores.containsKey(event.getDamager().getName()) && !X1.lutadores.containsKey(event.getEntity().getName())) {
-
-		final Player damaged = (Player) event.getEntity();
-		final Player damager = (Player) event.getDamager();
-		if (Habilidade.getAbility(damaged) == Main.getInstance().getConfig().getString("NoKit-DefaultName")) {
-			event.setCancelled(true);
-		}
-		if (Habilidade.getAbility(damager) == Main.getInstance().getConfig().getString("NoKit-DefaultName")) {
-			event.setCancelled(true);
-		}
-		if (Habilidade.getAbility(damaged) == Main.cfg_x1.getString("x1.ability")) {
-			event.setCancelled(true);
-		}
-		if (Habilidade.getAbility(damaged) == Main.cfg_x1.getString("sumo.ability")) {
-			event.setCancelled(true);
-		}
-		}
-	}
-}
+public final class Protection implements Listener {
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Player victim)) return;
+        Player attacker = event.getDamager() instanceof Player direct ? direct
+            : event.getDamager() instanceof Projectile projectile && projectile.getShooter() instanceof Player shooter ? shooter : null;
+        if (attacker == null || attacker.hasMetadata("NPC") || victim.hasMetadata("NPC")) return;
+        if (X1.participating(victim) || X1.participating(attacker)) {
+            if (!X1.canFight(attacker,victim)) event.setCancelled(true);
+            return;
+        }
+        if (Sumo.participating(victim) || Sumo.participating(attacker)) {
+            if (!Sumo.canFight(attacker,victim)) event.setCancelled(true);
+            else event.setDamage(0);
+            return;
+        }
+        if (Gladiator.fighting(victim) || Gladiator.fighting(attacker)) {
+            if (!Gladiator.opponents(attacker,victim)) event.setCancelled(true);
+            return;
+        }
+        if (Main.getInstance().getConfig().getBoolean("DisableKPSpawnProtection")) return;
+        boolean insideA = Join.game.contains(attacker.getName());
+        boolean insideB = Join.game.contains(victim.getName());
+        if (insideA != insideB || (insideA && (!Habilidade.ContainsAbility(attacker) || !Habilidade.ContainsAbility(victim)))) {
+            event.setCancelled(true);
+        }
+    }
 }

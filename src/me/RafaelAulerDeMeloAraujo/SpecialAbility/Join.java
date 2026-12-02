@@ -5,6 +5,7 @@
 /*     */ import java.util.HashMap;
 /*     */ import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 /*     */ import org.bukkit.Bukkit;
 /*     */ import org.bukkit.ChatColor;
@@ -82,6 +83,7 @@ import me.RafaelAulerDeMeloAraujo.main.GiveKitUnlocker;
 
 	public static final Set<String> pendingReturnOnJoin =
 	        ConcurrentHashMap.newKeySet();
+    private static final Map<UUID, Object> pendingLeaves = new ConcurrentHashMap<>();
 
 /*     */ 
 /*     */   private Main main;
@@ -141,7 +143,7 @@ public static ArrayList<Player> player = new ArrayList<Player>();
 /* 119 */         sender.sendMessage(ChatColor.DARK_AQUA + " - " + ChatColor.AQUA + "/kphelp" + ChatColor.DARK_AQUA + " - " + ChatColor.GRAY + "View the full command list");
 /* 120 */         sender.sendMessage(ChatColor.DARK_AQUA + "§m------------------------------------------");
 
-NewKitMenu.playSound((Player)sender, Main.getInstace().getConfig().getString("Sound.SucefullMessage"), 1.0F, 1.0F);
+if (sender instanceof Player soundPlayer) NewKitMenu.playSound(soundPlayer, Main.getInstace().getConfig().getString("Sound.SucefullMessage"), 1.0F, 1.0F);
 /* 102 */         return true;
 /*     */       }
 /* 104 */       if (args[0].equalsIgnoreCase("info"))
@@ -156,17 +158,20 @@ NewKitMenu.playSound((Player)sender, Main.getInstace().getConfig().getString("So
 	/* 34 */       sender.sendMessage("§cThanks for use this plugin i really appreaciate IT");
 	/* 35 */       sender.sendMessage("§cIf you like it consider giving a §e§l\u2605\u2605\u2605\u2605\u2605 §cReview");
 	/* 36 */       sender.sendMessage("§cPS: §eSubscribe to my channel and follow me on Spigot Thanks! §9§l=)");
-	NewKitMenu.playSound((Player)sender, Main.getInstace().getConfig().getString("Sound.SucefullMessage"), 1.0F, 1.0F);
+	if (sender instanceof Player soundPlayer) NewKitMenu.playSound(soundPlayer, Main.getInstace().getConfig().getString("Sound.SucefullMessage"), 1.0F, 1.0F);
 /* 122 */         return true;
 /*     */       }
 /*     */       
-/* 125 */       Player p = (Player)sender;
+if (!(sender instanceof Player p)) {
+    sender.sendMessage("Only players can use this subcommand.");
+    return true;
+}
 /* 126 */       if (args[0].equalsIgnoreCase("reload"))
 /*     */       {
 /* 128 */         if (!sender.hasPermission("kitpvp.reload")) {
 /* 129 */           p.sendMessage(String.valueOf(this.main.getConfig().getString("Prefix").replace("&", "§")) + this.main.getConfig().getString("Permission").replace("&", "§"));
 /* 130 */  
-NewKitMenu.playSound((Player)sender, Main.getInstace().getConfig().getString("Sound.SucefullMessage"), 1.0F, 1.0F);
+if (sender instanceof Player soundPlayer) NewKitMenu.playSound(soundPlayer, Main.getInstace().getConfig().getString("Sound.SucefullMessage"), 1.0F, 1.0F);
 /* 131 */           return true;
 /*     */         }
 /*     */         
@@ -197,7 +202,7 @@ default:
 /*     */ 
 /*     */ 
 /*     */ 
-NewKitMenu.playSound((Player)sender, Main.getInstace().getConfig().getString("Sound.SucefullMessage"), 1.0F, 1.0F);return true;
+if (sender instanceof Player soundPlayer) NewKitMenu.playSound(soundPlayer, Main.getInstace().getConfig().getString("Sound.SucefullMessage"), 1.0F, 1.0F);return true;
 /*     */       }
 /* 141 */       if (args[0].equalsIgnoreCase("clear"))
 /*     */       {
@@ -224,9 +229,10 @@ NewKitMenu.playSound((Player)sender, Main.getInstace().getConfig().getString("So
 	/*  77 */       me.RafaelAulerDeMeloAraujo.SpecialAbility.Cooldown.remove(p);
 	/*  78 */       Deshfire.cooldownm.remove(p);
 	/*  79 */       Deshfire.armadura.remove(p.getName());
-	/*  80 */       Gladiator.lutando.remove(p.getName());
+me.RafaelAulerDeMeloAraujo.X1.X1.disconnect(p);
+me.RafaelAulerDeMeloAraujo.X1.Sumo.disconnect(p);
+Gladiator.cancelForReset(p);
 	Cooldown.remove(p);
-	/*  81 */       Gladiator.gladgladiator.remove(p.getName());
 	/*  82 */       org.bukkit.World w = org.bukkit.Bukkit.getServer().getWorld(Main.plugin.getConfig().getString("Spawn.World"));
 	/*  83 */       double x = Main.plugin.getConfig().getDouble("Spawn.X");
 	/*  84 */       double y = Main.plugin.getConfig().getDouble("Spawn.Y");
@@ -253,7 +259,7 @@ NewKitMenu.playSound((Player)sender, Main.getInstace().getConfig().getString("So
 	/* 101 */       st2.setDisplayName(Main.messages.getString("1v1ItemName").replace("&", "§"));
 	/* 102 */       st.setItemMeta(st2);
 	ItemStack stats = Main.getInstance().getConfig().getItemStack("StatsItem");
-	/* 227 */           ItemMeta stats2 = kits.getItemMeta();
+	/* 227 */           ItemMeta stats2 = stats.getItemMeta();
 	/* 228 */           stats2.setDisplayName(Main.messages.getString("StatsItemName").replace("&", "§"));
 	/* 229 */           stats.setItemMeta(stats2);
 	p.getInventory().setItem(Main.getInstance().getConfig().getInt("StatsItemSlot"), stats);
@@ -331,7 +337,16 @@ NewKitMenu.playSound((Player)sender, Main.getInstace().getConfig().getString("So
 /*     */ 
 /*     */ 
 /*     */ 
-/* 185 */           game.add(p.getName());
+if (pendingReturnOnJoin.contains(p.getName())) {
+    p.sendMessage("§cWait until your previous location is restored.");
+    return true;
+}
+String spawnWorld = Main.plugin.getConfig().getString("Spawn.World");
+if (spawnWorld == null || Bukkit.getWorld(spawnWorld) == null) {
+    p.sendMessage("§cKitPvP spawn is unavailable.");
+    return true;
+}
+game.add(p.getName());
 /*     */           
 /*     */ 
 /*     */ 
@@ -446,7 +461,7 @@ GiveKitUnlocker.GiveUnlockers(p);
 /* 235 */           p.setExp(0.0F);
 /* 236 */           p.setExhaustion(20.0F);
 /* 237 */           p.setFireTicks(0);
-/* 238 */           p.setFoodLevel(20000);
+/* 238 */           p.setFoodLevel(20);
 /* 239 */           TitleAPI.sendTitle(p, Integer.valueOf(40), Integer.valueOf(80), Integer.valueOf(40), this.main.getConfig().getString("Title.JoinTitle"), this.main.getConfig().getString("Title.JoinSubTitle"));
 API.tirarEfeitos(p);
 
@@ -636,55 +651,55 @@ return false;
 }
 public void leaveKitPvP(Player p) {
     final String name = p.getName();
-    final Location destination = Join.saveworld.get(name);
-
+    if (!game.contains(name)) return;
+    final Location destination = saveworld.get(name);
     if (destination == null || destination.getWorld() == null) {
-        p.sendMessage("§cWe cannot return you to your original location.");
+        p.sendMessage("§cYour original location is unavailable.");
         return;
     }
 
-    Main.getFolia().getScheduler()
-            .teleportAsync(p, destination.clone())
-            .whenComplete((success, error) -> {
+    UUID uuid = p.getUniqueId();
+    Object attempt = new Object();
+    if (pendingLeaves.putIfAbsent(uuid, attempt) != null) {
+        p.sendMessage("§7Your return is already in progress.");
+        return;
+    }
 
+    try {
+        Main.getFolia().getScheduler().teleportAsync(p, destination.clone())
+            .whenComplete((success, error) ->
                 Main.getFolia().getScheduler().runAtEntity(p, task -> {
-
-                    if (!p.isOnline()) {
-                        return;
-                    }
-
+                    if (!pendingLeaves.remove(uuid, attempt) || !p.isOnline() || !game.contains(name)) return;
                     if (error != null || !Boolean.TRUE.equals(success)) {
-                        p.sendMessage(
-                                "§cTeleported failed. You got your items restored"
-                        );
+                        p.sendMessage("§cCould not return to your original location. Try again.");
                         return;
                     }
-
                     clearKitPvPState(p);
                     restoreSavedState(p, name);
                     clearSavedState(name, false);
 
-                    String prefix = main.getConfig()
-                            .getString("Prefix", "")
-                            .replace("&", "§");
-
-                    String message = main.getConfig()
-                            .getString("Message.KitPvpLeave-Message", "")
-                            .replace("&", "§");
-
-                    p.sendMessage(prefix + message);
-
-                    TitleAPI.sendTitle(
-                            p,
-                            40,
-                            80,
-                            40,
+                    String message = main.getConfig().getString("Message.KitPvpLeave-Message", "").replace('&', '§');
+                    p.sendMessage(message);
+                    TitleAPI.sendTitle(p, 40, 80, 40,
                             main.getConfig().getString("Title.LeaveTitle"),
-                            main.getConfig().getString("Title.LeaveSubTitle")
-                    );
-                });
-            });
+                            main.getConfig().getString("Title.LeaveSubTitle"));
+                })
+            );
+    } catch (RuntimeException ex) {
+        pendingLeaves.remove(uuid, attempt);
+        main.getLogger().warning("Could not schedule KitPvP return for " + uuid);
+        p.sendMessage("§cCould not return to your original location. Try again.");
+    }
 }
+
+public static boolean isLeaving(Player player) {
+    return pendingLeaves.containsKey(player.getUniqueId());
+}
+
+public static void cancelPendingLeave(Player player) {
+    pendingLeaves.remove(player.getUniqueId());
+}
+
 public static void clearSavedState(String name, boolean keepLocation) {
     saveinv.remove(name);
     savearmor.remove(name);
@@ -705,6 +720,10 @@ public static void clearSavedState(String name, boolean keepLocation) {
 }
 
 public static void clearKitPvPState(Player p) {
+    cancelPendingLeave(p);
+    X1.disconnect(p);
+    me.RafaelAulerDeMeloAraujo.X1.Sumo.disconnect(p);
+    Gladiator.cancelForReset(p);
     String name = p.getName();
 
     Habilidade.removeAbility(p);

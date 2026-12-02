@@ -231,8 +231,15 @@ killer.sendMessage(API.NomeServer + "" + ChatColor.GREEN + "You are on " + ChatC
 /*     */ 
 public static void sendKillMessage(Player killer, Player victim) {
 
-    TextChannel channel = Main.getJDA()
-            .getTextChannelById(Main.getInstance().getConfig().getLong("DiscordChatThatAnnounceKillsID"));
+    var client = Main.getJDA();
+    if (client == null || client.getStatus() != net.dv8tion.jda.api.JDA.Status.CONNECTED) {
+        return;
+    }
+    long channelId = Main.getInstance().getConfig().getLong("DiscordChatThatAnnounceKillsID");
+    if (channelId <= 0) {
+        return;
+    }
+    TextChannel channel = client.getTextChannelById(channelId);
 
     if (channel == null) {
         return;
