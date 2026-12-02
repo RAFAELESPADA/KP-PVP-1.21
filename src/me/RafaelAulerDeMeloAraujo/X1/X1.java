@@ -62,6 +62,15 @@ public static final Map<String, String> convites = new java.util.concurrent.Conc
   
       private static final RoundRegistry ROUNDS = new RoundRegistry();
     private static final java.util.Map<String, Object> inviteTokens = new java.util.concurrent.ConcurrentHashMap<>();
+    public static void shutdown() {
+        for (Player player : new java.util.ArrayList<>(inx1)) {
+            RoundRegistry.Round round = ROUNDS.current(player.getUniqueId());
+            if (round != null) ROUNDS.finish(round);
+            showAll(player);
+        }
+        inx1.clear();
+        frezze.clear(); hide.clear(); lutadores.clear(); convites.clear(); inviteTokens.clear();
+    }
     public static boolean participating(Player player) { return inx1.contains(player); }
     public static boolean fighting(Player player) { return ROUNDS.current(player.getUniqueId()) != null; }
     public static boolean canFight(Player a, Player b) { return ROUNDS.mayFight(a.getUniqueId(), b.getUniqueId()); }
@@ -126,13 +135,14 @@ public static final Map<String, String> convites = new java.util.concurrent.Conc
     }
 public static void sair1v1(Player p) {
     if (fighting(p)) { p.sendMessage("§cYou cannot leave during a match."); return; }
-    forget(p);
-    showAll(p);
-    org.bukkit.World w = Bukkit.getServer().getWorld(Main.plugin.getConfig().getString("Spawn.World"));
+    String spawn = Main.plugin.getConfig().getString("Spawn.World");
+    org.bukkit.World w = spawn == null ? null : Bukkit.getWorld(spawn);
     double x = Main.plugin.getConfig().getDouble("Spawn.X");
     double y = Main.plugin.getConfig().getDouble("Spawn.Y");
     double z = Main.plugin.getConfig().getDouble("Spawn.Z");
     if (w == null) { p.sendMessage("§cKitPvP lobby is unavailable."); return; }
+    showAll(p);
+    forget(p);
     Location lobby = new Location(w, x, y, z);
     lobby.setPitch((float)Main.plugin.getConfig().getDouble("Spawn.Pitch"));
     lobby.setYaw((float)Main.plugin.getConfig().getDouble("Spawn.Yaw"));
@@ -213,7 +223,11 @@ TitleAPI.sendTitle(p, Integer.valueOf(20), Integer.valueOf(60), Integer.valueOf(
     
 String worldName = Main.cfg_x1.getString("x1.coords.spawn.world");
     org.bukkit.World w = worldName == null ? null : Bukkit.getWorld(worldName);
-    if (w == null || fighting(p) || !me.RafaelAulerDeMeloAraujo.SpecialAbility.Join.game.contains(p.getName())) return;
+    if (w == null || fighting(p) || Sumo.fighting(p)
+            || me.RafaelAulerDeMeloAraujo.SpecialAbility.Gladiator.fighting(p)
+            || !me.RafaelAulerDeMeloAraujo.SpecialAbility.Join.game.contains(p.getName())) return;
+    Sumo.forget(p);
+    p.setGameMode(org.bukkit.GameMode.SURVIVAL);
     inx1.add(p);
     clearInvites(p.getName());
    ;
@@ -291,6 +305,10 @@ Habilidade.setAbility(p, "1v1Fight");
 
   public static void aceitar(Player p1, Player p2) {
     if (!eligible(p1) || !eligible(p2) || p1.equals(p2)) return;
+    if (Main.getFolia().isFolia()) {
+        p2.sendMessage("§cThis arena is currently supported on Paper only.");
+        return;
+    }
     Location first = arenaLocation("loc_1"), second = arenaLocation("loc_2");
     if (first == null || second == null || !first.getWorld().equals(second.getWorld())) {
         p2.sendMessage("§cArena is not configured.");
