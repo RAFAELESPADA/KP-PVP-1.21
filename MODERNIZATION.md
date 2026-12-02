@@ -90,3 +90,10 @@ Still required: full plugin build, database integration and multiplayer tests, c
   - `gradle clean build -PrequireDependencyLock` to compile, run JUnit and generate the full-plugin JaCoCo report under build/reports/jacoco/test.
   - `gradle verifyRelease -PrequireDependencyLock` to enforce the 86% line coverage release gate.
 - The source-checks CI still executes dependency-free tests only; it cannot certify compilation against Paper/KP-Core or 86% overall coverage. The manifest is not populated until the real binaries are supplied. No complete JAR has been verified.
+
+## Public Maven dependency migration
+The previous requirement to supply all public API JARs manually is superseded. Gradle now resolves Paper 1.21.11, VaultAPI 1.7.1, WorldGuard 7.0.15, WorldEdit 7.3.19, PlaceholderAPI 2.12.2, DecentHolograms 2.9.10, ajLeaderboards 2.11.0, annotations and Lombok via public Maven repositories. Paper provides its transitive Adventure and Bungee chat APIs. KPCore 5.2 contains the JDA and FoliaLib packages used by KP-PVP. Lombok annotation processing is configured.
+
+The supplied KP-CORE-v5.2.jar remains local: copy it to libs/ and run `gradle clean build -PrequireDependencyLock`. Its SHA-256 is recorded in dependencies.sha256. This locks the private binary only; public snapshot and transitive artifacts are not yet fully locked. Do not commit the private JAR. Additional local JARs are not expected; if required, update the manifest with verified files.
+
+`gradle resolvePublicDependencies` downloads and copies public APIs to build/public-dependencies without requiring KPCore or compiling the plugin. The new GitHub Actions workflow exercises that task and records resolved hashes. Successful resolution is not equivalent to a successful plugin compilation, runtime compatibility or 86% coverage. Stable WorldEdit/WorldGuard versions were selected for Paper 1.21.11 instead of the legacy Eclipse classpath's newer server API and beta dependencies; validate against the deployed plugins. No local Maven network access was available during this change.
