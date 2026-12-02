@@ -38,3 +38,10 @@ jobs:
           name: public-dependencies-manifest
           path: build/public-dependencies/SHA256SUMS
           if-no-files-found: error
+      - name: Upload public build dependencies
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-api-jars
+          path: build/public-dependencies/
+          retention-days: 3
+          if-no-files-found: error
