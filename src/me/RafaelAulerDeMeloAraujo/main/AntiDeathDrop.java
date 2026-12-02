@@ -116,97 +116,57 @@ public class AntiDeathDrop
 	
 
 
-	public static int GetKills(UUID uuid)
-	{
-	    WavePlayer wavePlayer =
-	            WaveBukkit.getPlayerManager()
-	                      .getPlayers()
-	                      .stream()
-	                      .filter(p -> p.getUuid().equals(uuid))
-	                      .findFirst()
-	                      .orElse(null);
+	private static net.wavemc.core.bukkit.account.provider.PlayerPvP stats(Player player) {
+        if (player == null) return null;
+        WavePlayer account = WaveBukkit.getPlayerManager().getPlayer(player.getName());
+        return account == null ? null : account.getPvp();
+    }
 
-	    if (wavePlayer == null) {
-	        return 0;
-	    }
+    private static net.wavemc.core.bukkit.account.provider.PlayerPvP stats(UUID uuid) {
+        if (uuid == null) return null;
+        WavePlayer account = WaveBukkit.getPlayerManager().getPlayers().stream()
+            .filter(java.util.Objects::nonNull)
+            .filter(p -> uuid.equals(p.getUuid())).findFirst().orElse(null);
+        return account == null ? null : account.getPvp();
+    }
 
-	    return wavePlayer.getPvp().getKills();
-	}
-	  public static int GetSumoK(Player p)
-	  {
-		  if (p == null) {
-			  return 0;
-		  }
-		  WavePlayer killerHelixPlayer = WaveBukkit.getPlayerManager().getPlayer(p.getName());
-			
-	      
-	    return killerHelixPlayer.getPvp().getWinssumo();
-	  }
-	  public static int GetSumoD(Player p)
-	  {
-		  if (p == null) {
-			  return 0;
-		  }
-		  WavePlayer killerHelixPlayer = WaveBukkit.getInstance().getPlayerManager().getPlayer(p.getName());
-			
-	      
-	    return killerHelixPlayer.getPvp().getDeathssumo();
-	  }
+    public static int GetKills(UUID uuid) {
+        var data = stats(uuid);
+        return data == null ? 0 : data.getKills();
+    }
 
-	  public static int GetSumoWin(Player p)
-	  {
-		  if (p == null) {
-			  return 0;
-		  }
-		  WavePlayer killerHelixPlayer = WaveBukkit.getInstance().getPlayerManager().getPlayer(p.getName());
-			
-	      
-	    return killerHelixPlayer.getPvp().getWinstreaksumo();
-	  }
-	  public static int GetX1K(Player p)
-	  {
-		  if (p == null) {
-			  return 0;
-		  }
-		  WavePlayer killerHelixPlayer = WaveBukkit.getInstance().getPlayerManager().getPlayer(p.getName());
-			
-	      
-	    return killerHelixPlayer.getPvp().getWinsx1();
-	  }
-	  public static int GetX1D(Player p)
-	  {
-		  if (p == null) {
-			  return 0;
-		  }
-		  WavePlayer killerHelixPlayer = WaveBukkit.getInstance().getPlayerManager().getPlayer(p.getName());
-			
-	      
-	    return killerHelixPlayer.getPvp().getDeathsx1();
-	  }
-	  public static int GetX1W(Player p)
-	  {
-		  if (p == null) {
-			  return 0;
-		  }
-		  WavePlayer killerHelixPlayer = WaveBukkit.getInstance().getPlayerManager().getPlayer(p.getName());
-			
-	      
-	    return killerHelixPlayer.getPvp().getWinstreakx1();
-	  }
-	 
-	  
-	  public static int GetDeaths(UUID uuid) {
-		  WavePlayer wavePlayer = WaveBukkit.getPlayerManager()
-		    .getPlayers()
-		    .stream()
-		    .filter(p -> p.getUuid().equals(uuid))
-		    .findFirst()
-		    .orElse(null);
+    public static int GetDeaths(UUID uuid) {
+        var data = stats(uuid);
+        return data == null ? 0 : data.getDeaths();
+    }
 
-		    if (wavePlayer == null) {
-		        return 0;
-		    }
+    public static int GetSumoK(Player player) {
+        var data = stats(player);
+        return data == null ? 0 : data.getWinssumo();
+    }
 
-		    return wavePlayer.getPvp().getDeaths();
-		}
+    public static int GetSumoD(Player player) {
+        var data = stats(player);
+        return data == null ? 0 : data.getDeathssumo();
+    }
+
+    public static int GetSumoWin(Player player) {
+        var data = stats(player);
+        return data == null ? 0 : data.getWinstreaksumo();
+    }
+
+    public static int GetX1K(Player player) {
+        var data = stats(player);
+        return data == null ? 0 : data.getWinsx1();
+    }
+
+    public static int GetX1D(Player player) {
+        var data = stats(player);
+        return data == null ? 0 : data.getDeathsx1();
+    }
+
+    public static int GetX1W(Player player) {
+        var data = stats(player);
+        return data == null ? 0 : data.getWinstreakx1();
+    }
 }
