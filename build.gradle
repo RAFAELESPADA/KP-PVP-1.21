@@ -1,0 +1,43 @@
+plugins {
+    id 'java'
+}
+
+group = 'me.RafaelAulerDeMeloAraujo'
+version = 'BUILD-207'
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+def dependencyDir = file(findProperty('kppvpLibs') ?: 'libs')
+def externalJars = fileTree(dir: dependencyDir, include: ['*.jar'])
+dependencies {
+    compileOnly externalJars
+}
+
+sourceSets {
+    main {
+        java.srcDirs = ['src']
+        resources.srcDirs = ['.']
+        resources.include 'plugin.yml', 'config.yml', '1v1.yml', 'settings.yml', 'messages.yml', 'kits.yml'
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.named('compileJava') {
+    doFirst {
+        if (externalJars.files.empty) {
+            throw new GradleException("Missing external dependencies. Add the server API and dependency JARs to libs/ or set -PkppvpLibs=/path/to/jars. See MODERNIZATION.md.")
+        }
+    }
+}
+
+tasks.named('jar') {
+    archiveBaseName = 'KP-PVP'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
