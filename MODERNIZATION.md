@@ -48,3 +48,17 @@ Further work: modularize gameplay services, eliminate shared mutable static stat
 - CI now compiles and runs BuildVersionTest and ModernizationTest without server dependencies. Full plugin compilation remains separate.
 
 Additional staging checks: repeated click/drag/shift-click on shop, Wasp vs Monk, disabled kits, denied permissions, insufficient coins, failed credit/refund, two concurrent sessions, disconnect during teleport, console commands, cooldown renewal/expiry, and database reconnect.
+
+## Third modernization pass
+
+- Selected ability state uses UUIDs, no insertion on read and value-based default comparison. Existing facade method names are retained; the internal legacy public map was removed.
+- Updated kit identity comparisons in multiple listeners and abilities.
+- Ninja uses UUID targets, a single cooldown, valid combat participants, same-world distance checks and protected-zone validation.
+- TimeLord freeze state is UUID-keyed and overlapping activations cannot be cleared by an earlier callback. Frozen players can look around but cannot move position.
+- Phantom tracks one flight activation with cloned armor and prior flight flags. Replaces server-wide particle scanning with per-activation countdown and particles once per second. Inventory movement is blocked during temporary flight; quit restores the saved kit armor.
+- Monk uses the storage inventory only, never armor/offhand, avoids selecting the held slot and validates both players and protected zones.
+- Thor, Stomper, Sonic and Deshfire cooldown completion callbacks no longer remove a newer cooldown.
+- Transient cleanup runs on kit changes and quit; selected and cooldown registries are cleared on disable.
+- CI adds independent AbilityRegistryTest. This tests state transitions only, not Bukkit event behavior.
+
+Remaining validation: full plugin build with exact external dependencies; testing kit selection, death, respawn, kit change, protected regions, NPC targets, flight/armor restoration, cross-world teleport and overlapping freezes in Paper. Folia cross-region behavior is not certified. Other legacy ability state and delayed equipment changes still need review. The old public internal state fields removed in this pass may affect third-party extensions that referenced them directly.
