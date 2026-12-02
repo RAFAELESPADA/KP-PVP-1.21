@@ -111,8 +111,8 @@ NewKitMenu.playSound(p, Main.getInstace().getConfig().getString("Sound.StomperDa
 /*     */       
 /* 101 */       Cooldown.add(p, Main.kits.getInt("StomperCooldown"));
 /* 102 */     Main.getFolia().getScheduler().runAtEntityLater(p, () -> {
+    if (!p.isOnline() || !Habilidade.is(p, "Stomper") || Cooldown.add(p)) return;
     p.sendMessage(API.fimcooldown);
-    Cooldown.remove(p);
 }, Main.kits.getInt("StomperCooldown") * 20L);
 }
 }
