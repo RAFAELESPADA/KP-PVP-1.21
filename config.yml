@@ -20,6 +20,7 @@ bungeemode: false
 
 
 #Enable discord integration
+# The KPPVP_DISCORD_TOKEN environment variable takes priority over BOT-TOKEN.
 DiscordIntegrationEnabled: false
 
 #Your bot token 
@@ -316,3 +317,6 @@ SpawnD:
  
 
   
+
+# Checks for updates in the background without blocking plugin startup.
+CheckUpdates: true
