@@ -11,12 +11,38 @@ version = 'BUILD-207'
 java {
     toolchain { languageVersion = JavaLanguageVersion.of(21) }
 }
-repositories { mavenCentral() }
+repositories {
+    mavenCentral()
+    maven { url = uri('https://repo.papermc.io/repository/maven-public/') }
+    maven { url = uri('https://maven.enginehub.org/repo/') }
+    maven { url = uri('https://repo.extendedclip.com/content/repositories/placeholderapi/') }
+    maven { url = uri('https://jitpack.io'); content { includeGroup 'com.github.MilkBowl' } }
+    exclusiveContent {
+        forRepository { maven { url = uri('https://api.modrinth.com/maven') } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
 jacoco { toolVersion = '0.8.13' }
 
 def dependencyDir = file(findProperty('kppvpLibs') ?: 'libs')
 def externalJars = fileTree(dir: dependencyDir, include: ['*.jar'])
+// Public APIs are resolved via Maven; KPCore is kept local and is not redistributed.
+configurations {
+    publicApis { canBeResolved = true; canBeConsumed = false }
+    compileOnly.extendsFrom(publicApis)
+    testImplementation.extendsFrom(publicApis)
+}
 dependencies {
+    publicApis 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
+    publicApis('com.github.MilkBowl:VaultAPI:1.7.1') { transitive = false }
+    publicApis 'com.sk89q.worldguard:worldguard-bukkit:7.0.15'
+    publicApis 'com.sk89q.worldedit:worldedit-bukkit:7.3.19'
+    publicApis 'me.clip:placeholderapi:2.12.2'
+    publicApis 'maven.modrinth:w02MKsTg:t9gURTWO' // DecentHolograms 2.9.10
+    publicApis 'maven.modrinth:C9BKEl8Y:6nwpDKtA' // ajLeaderboards 2.11.0
+    publicApis 'org.jetbrains:annotations:26.0.2'
+    publicApis 'org.projectlombok:lombok:1.18.36'
+    annotationProcessor 'org.projectlombok:lombok:1.18.36'
     compileOnly externalJars
     testImplementation externalJars
     testImplementation platform('org.junit:junit-bom:5.11.4')
@@ -43,8 +69,8 @@ tasks.withType(JavaCompile).configureEach {
 tasks.register('verifyLocalDependencies') {
     inputs.files(externalJars)
     doLast {
-        if (externalJars.files.empty) {
-            throw new GradleException("Missing compile/runtime API JARs. Supply the exact dependencies under libs/ or -PkppvpLibs=/path/to/jars.")
+        if (!new File(dependencyDir, 'KP-CORE-v5.2.jar').isFile()) {
+            throw new GradleException("Missing KP-CORE-v5.2.jar; put the supplied file in libs/ or -PkppvpLibs=/path/to/jars.")
         }
         def manifest = file(findProperty('kppvpDependencyManifest') ?: 'dependencies.sha256')
         if (!manifest.isFile()) {
@@ -121,4 +147,11 @@ tasks.named('jar') {
     archiveBaseName = 'KP-PVP'
     preserveFileTimestamps = false
     reproducibleFileOrder = true
+}
+
+tasks.register('resolvePublicDependencies', Copy) {
+    from configurations.publicApis
+    from configurations.annotationProcessor
+    into layout.buildDirectory.dir('public-dependencies')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
