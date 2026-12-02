@@ -11,7 +11,7 @@ public final class KitMenuCatalog {
         new Entry("Kangaroo", "FIREWORK_ROCKET", "KangarooLore", "kitpvp.kit.kangaroo", "kangaroo", "KangarooDisabled"),
         new Entry("Archer", "BOW", "ArcherLore", "kitpvp.kit.archer", "archer", "ArcherDisabled"),
         new Entry("Tank", "DIAMOND_CHESTPLATE", "TankLore", "kitpvp.kit.tank", "tank", "TankDisabled"),
-        new Entry("HedgeHog", "ARROW", "HedgeHogLore", "kitpvp.kit.hedgehog", "khedgehog", "HedgeHogDisabled"),
+        new Entry("HedgeHog", "ARROW", "HedgeHogLore", "kitpvp.kit.hedgehog", "khedgehog", "HedgehogDisabled"),
         new Entry("Snail", "FERMENTED_SPIDER_EYE", "SnailLore", "kitpvp.kit.snail", "snail", "SnailDisabled"),
         new Entry("Viper", "SPIDER_EYE", "ViperLore", "kitpvp.kit.viper", "viper", "ViperDisabled"),
         new Entry("Stomper", "IRON_BOOTS", "StomperLore", "kitpvp.kit.stomper", "stomper", "StomperDisabled"),
