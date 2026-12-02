@@ -448,6 +448,7 @@ public void onLeave(PlayerQuitEvent e) {
     Player p = e.getPlayer();
     Join.cancelPendingLeave(p);
     Phantom.finishFlightOnQuit(p);
+    me.RafaelAulerDeMeloAraujo.SpecialAbility.DashAbility.restoreBeforeQuit(p);
     Habilidade.clearTransientState(p);
     String name = p.getName();
 
