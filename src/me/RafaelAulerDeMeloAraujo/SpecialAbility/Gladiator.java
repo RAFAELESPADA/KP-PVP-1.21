@@ -1,412 +1,196 @@
 package me.RafaelAulerDeMeloAraujo.SpecialAbility;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Random;
-import java.util.UUID;
-
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.GameMode;
-import org.bukkit.Location;
-import org.bukkit.Material;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
+import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
-import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.event.player.PlayerCommandPreprocessEvent;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
+import org.bukkit.event.*;
+import org.bukkit.event.block.*;
+import org.bukkit.event.entity.*;
+import org.bukkit.event.player.*;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-
+import me.RafaelAulerDeMeloAraujo.X1.X1;
+import me.RafaelAulerDeMeloAraujo.X1.Sumo;
 import me.RafaelAulerDeMeloAraujo.main.Main;
 
-public class Gladiator implements Listener {
-    public static ArrayList<String> gladgladiator;
-    public boolean generateGLASS;
-    public HashMap<String, Location> oldl;
-    public static HashMap<String, String> lutando;
-    public HashMap<UUID, List<Location>> blocks;
-    public HashMap<Player, Location> localizacao;
-    public HashMap<Location, Block> bloco;
-    public HashMap<Integer, String[]> players;
-    public HashMap<String, Integer> tasks;
-    int nextID;
-    public int id1;
-    public int id2;
-
-
-    static {
-        Gladiator.gladgladiator = new ArrayList<String>();
-        Gladiator.lutando = new HashMap<String, String>();
-    }
-
-    public Gladiator() {
-        this.generateGLASS = true;
-        this.oldl = new HashMap<String, Location>();
-        this.blocks = new HashMap<>();
-        this.localizacao = new HashMap<Player, Location>();
-        this.bloco = new HashMap<Location, Block>();
-        this.players = new HashMap<Integer, String[]>();
-        this.tasks = new HashMap<String, Integer>();
-        this.nextID = 0;
-    }
-
-    @EventHandler
-    public void aoComando(final PlayerCommandPreprocessEvent e) {
-        final Player p = e.getPlayer();
-        if (Gladiator.lutando.containsKey(p.getName()) && e.getMessage().startsWith("/")) {
-            e.setCancelled(true);
-            p.sendMessage(String.valueOf(API.NomeServer) + (Main.messages.getString("NoCommandsInGlad").replace("&", "§")));
+public final class Gladiator implements Listener {
+    // Compatibility views for existing kit checks.
+    public static final Set<String> gladgladiator = ConcurrentHashMap.newKeySet();
+    public static final Map<String, String> lutando = new ConcurrentHashMap<>();
+    private record Match(UUID first, UUID second, String firstName, String secondName,
+                         Location firstReturn, Location secondReturn, Location origin,
+                         Set<Location> shell) {
+        UUID opponent(UUID id) { return first.equals(id) ? second : first; }
+        Location returnLocation(UUID id) { return first.equals(id) ? firstReturn : secondReturn; }
+        boolean inside(Location location) {
+            return origin.getWorld().equals(location.getWorld())
+                && Math.abs(location.getBlockX() - origin.getBlockX()) <= 8
+                && Math.abs(location.getBlockZ() - origin.getBlockZ()) <= 8
+                && location.getBlockY() >= origin.getBlockY() - 1
+                && location.getBlockY() <= origin.getBlockY() + 4;
         }
     }
+    private static final Map<UUID, Match> matches = new ConcurrentHashMap<>();
+    private static final Set<Location> ownedBlocks = new HashSet<>();
 
-    @EventHandler
-    public void OnGladiatorKit(final PlayerInteractEntityEvent event) {
-        final Player p = event.getPlayer();
-        if (!(event.getRightClicked() instanceof Player)) {
+    public static boolean fighting(Player player) { return matches.containsKey(player.getUniqueId()); }
+    public static boolean opponents(Player a, Player b) {
+        Match match = matches.get(a.getUniqueId());
+        return match != null && match.opponent(a.getUniqueId()).equals(b.getUniqueId());
+    }
+    private static boolean current(Match match) { return matches.get(match.first()) == match; }
+
+    @EventHandler(ignoreCancelled = true)
+    public void aoComando(PlayerCommandPreprocessEvent event) {
+        if (!fighting(event.getPlayer())) return;
+        event.setCancelled(true);
+        event.getPlayer().sendMessage(Main.messages.getString("NoCommandsInGlad", "&cYou cannot use commands during Gladiator.").replace('&','§'));
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void OnGladiatorKit(PlayerInteractEntityEvent event) {
+        Player player = event.getPlayer();
+        if (event.getHand() != EquipmentSlot.HAND || !(event.getRightClicked() instanceof Player target)
+                || !Habilidade.is(player, "Gladiator")
+                || player.getInventory().getItemInMainHand().getType() != Material.IRON_BARS) return;
+        event.setCancelled(true);
+        // Dynamic block mutation is not yet safe across Folia regions.
+        if (Main.getFolia().isFolia()) {
+            player.sendMessage("§cGladiator arenas are currently supported on Paper only.");
             return;
         }
-        final Player r = (Player) event.getRightClicked();
-        if (p.getItemInHand().getType() != Material.IRON_BARS || !Habilidade.getAbility(p).equalsIgnoreCase("Gladiator")) {
+        if (player.equals(target) || !player.getWorld().equals(target.getWorld())
+                || !Join.game.contains(player.getName()) || !Join.game.contains(target.getName())
+                || !Habilidade.ContainsAbility(target) || target.hasMetadata("NPC")
+                || target.isDead() || X1.participating(player) || X1.participating(target)
+                || Sumo.participating(player) || Sumo.participating(target)
+                || Join.isLeaving(player) || Join.isLeaving(target)) return;
+        if (fighting(player) || fighting(target)) {
+            player.sendMessage(Main.messages.getString("AlreadyInGlad", "&cA player is already fighting.").replace('&','§'));
             return;
         }
-        if (Gladiator.lutando.containsKey(p.getName()) || Gladiator.lutando.containsKey(r.getName())) {
-            event.setCancelled(true);
-            p.sendMessage(String.valueOf(API.NomeServer) + (Main.messages.getString("AlreadyInGlad").replace("&", "§")));
+        if (API.isInRegion(player) || API.isInRegion(target)) {
+            player.sendMessage("§cLeave the protected zone to use this kit.");
             return;
         }
-        if (!Habilidade.ContainsAbility(r) && Join.game.contains(r.getName())) {
-        	p.sendMessage(String.valueOf(API.NomeServer) + (Main.messages.getString("Only-Use-Glad-On-Players-That-Have-Choosed-A-Kit").replace("&", "§")));
-        	event.setCancelled(true);
-        	return;
+        if (Cooldown.add(player)) { API.MensagemCooldown(player); return; }
+        World world = player.getWorld();
+        int y = player.getLocation().getBlockY() + ThreadLocalRandom.current().nextInt(30, 130);
+        if (y - 1 < world.getMinHeight() || y + 4 >= world.getMaxHeight()) {
+            player.sendMessage("§cThere is not enough space to create an arena.");
+            return;
         }
-        boolean isCitizensNPC = r.hasMetadata("NPC");
-        if (isCitizensNPC) {
-        	p.sendMessage("Please dont challenge our npcs to Gladiator!");
-        	return;
-        }
-  	  if (API.isInRegion(r)) {
-		  p.sendMessage(ChatColor.RED + "Leave the NO PVP Zone to use this kit!");
-		  return;
-	  }
-        if (Cooldown.add(p))
-        /*     */       {
-        /*  67 */         event.setCancelled(true);
-        /*  68 */         API.MensagemCooldown(p);
-        /*  69 */         return;
-        /*     */       }
-        int y = 30 + new Random().nextInt(100);
-        final Location loc = new Location(p.getWorld(), (double) p.getLocation().getBlockX(), p.getLocation().getBlockY() + y, (double) p.getLocation().getBlockZ());
-        this.localizacao.put(p, loc);
-        this.localizacao.put(r, loc);
-        final Location loc2 = new Location(p.getWorld(), p.getLocation().getBlockX() - 5, p.getLocation().getBlockY() + y, p.getLocation().getBlockZ() - 5);
-        final Location loc3 = new Location(p.getWorld(), p.getLocation().getBlockX() + 6, p.getLocation().getBlockY() + y, p.getLocation().getBlockZ() + 6);
-        final Integer currentID = this.nextID;
-        ++this.nextID;
-        final ArrayList<String> list = new ArrayList<String>();
-        list.add(p.getName());
-        list.add(r.getName());
-        this.players.put(currentID, list.toArray(new String[1]));
-        this.oldl.put(p.getName(), p.getLocation());
-        this.oldl.put(r.getName(), r.getLocation());
-        if (this.generateGLASS) {
-            final List<Location> cuboid = new ArrayList<Location>();
-            cuboid.clear();
-            for (int bX = -8; bX <= 8; ++bX) {
-                for (int bZ = -8; bZ <= 8; ++bZ) {
-                    for (int bY = -1; bY <= 4; ++bY) {
-                        final Block b = loc.clone().add(bX, bY, bZ).getBlock();
-                        if (!b.isEmpty()) {
-                            event.setCancelled(true);
-                            p.sendMessage(String.valueOf(API.NomeServer) + (Main.messages.getString("NoGladCreateArena").replace("&", "§")));
-                            return;
-                        }
-                        if (bY == 4) {
-                            cuboid.add(loc.clone().add(bX, bY, bZ));
-                        } else if (bY == -1) {
-                            cuboid.add(loc.clone().add(bX, bY, bZ));
-                        } else if (bX == -8 || bZ == -8 || bX == 8 || bZ == 8) {
-                            cuboid.add(loc.clone().add(bX, bY, bZ));
-                        }
-                    }
-                }
+        Location origin = new Location(world, player.getLocation().getBlockX(), y, player.getLocation().getBlockZ());
+        Set<Location> shell = new HashSet<>();
+        for (int x = -8; x <= 8; x++) for (int z = -8; z <= 8; z++) for (int dy = -1; dy <= 4; dy++) {
+            Location at = origin.clone().add(x, dy, z);
+            if (!at.getBlock().isEmpty() || ownedBlocks.contains(at)) {
+                player.sendMessage(Main.messages.getString("NoGladCreateArena", "&cThere is no clear space for the arena.").replace('&','§'));
+                return;
             }
-            blocks.put(p.getUniqueId(), new ArrayList<>());
-            blocks.get(p.getUniqueId()).addAll(cuboid);
-            blocks.put(r.getUniqueId(), new ArrayList<>());
-            blocks.get(r.getUniqueId()).addAll(cuboid);
-            for (final Location loc4 : cuboid) {
-                loc4.getBlock().setType(Material.GLASS);
-                this.bloco.put(loc4, loc4.getBlock());
+            if (dy == -1 || dy == 4 || Math.abs(x) == 8 || Math.abs(z) == 8) shell.add(at);
+        }
+        Match match = new Match(player.getUniqueId(), target.getUniqueId(), player.getName(), target.getName(),
+            player.getLocation().clone(), target.getLocation().clone(), origin, Set.copyOf(shell));
+        matches.put(match.first(), match); matches.put(match.second(), match);
+        lutando.put(match.firstName(),match.secondName()); lutando.put(match.secondName(),match.firstName());
+        gladgladiator.add(match.firstName()); gladgladiator.add(match.secondName());
+        try {
+            for (Location at : shell) {
+                ownedBlocks.add(at);
+                at.getBlock().setType(Material.GLASS, false);
             }
-            loc2.setYaw(-75.0f);
-
-            /* 216 */           Main.getFolia().getScheduler().teleportAsync(p, loc2);
-            loc3.setYaw(75.0f);
-            Main.getFolia().getScheduler().teleportAsync(r, loc3);
-            p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 110, 5));
-            r.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 110, 5));
-            p.sendMessage(API.NomeServer + "§7You challenged "  + r.getName() + "! You have five seconds of invencibility!");
-            p.sendMessage(API.NomeServer + "§7If dont have a winner in five minutes you will return to your previous location!");
-            r.sendMessage(API.NomeServer + "§7You have been challenged by a gladiator! You have five seconds of invencibility!");
-            r.sendMessage(API.NomeServer + "§7If dont have a winner in five minutes you will return to your previous location!");
-            Gladiator.lutando.put(p.getName(), r.getName());
-            Gladiator.lutando.put(r.getName(), p.getName());
-            Gladiator.gladgladiator.add(p.getName());
-            Gladiator.gladgladiator.add(r.getName());
-            Main.getFolia().getScheduler().runAtEntityLater(p, () -> {
-
-                if (Gladiator.lutando.containsKey(p.getName())
-                        && Gladiator.lutando.get(p.getName()).equalsIgnoreCase(r.getName())
-                        && Gladiator.lutando.containsKey(r.getName())
-                        && Gladiator.lutando.get(r.getName()).equalsIgnoreCase(p.getName())) {
-
-                    p.addPotionEffect(new PotionEffect(
-                            PotionEffectType.WITHER,
-                            2000000,
-                            3
-                    ));
-
-                    r.addPotionEffect(new PotionEffect(
-                            PotionEffectType.WITHER,
-                            2000000,
-                            3
-                    ));
+            Location a = origin.clone().add(-5,0,-5); a.setYaw(-75);
+            Location b = origin.clone().add(6,0,6); b.setYaw(75);
+            if (!player.teleport(a) || !target.teleport(b)) {
+                finish(match, null, true);
+                return;
+            }
+            for (Player p : new Player[]{player,target}) {
+                p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE,110,5));
+                p.sendMessage("§7Gladiator started. You have five seconds of resistance.");
+            }
+            Main.getFolia().getScheduler().runAtEntityLater(player, () -> {
+                if (!current(match)) return;
+                for (UUID id : new UUID[]{match.first(),match.second()}) {
+                    Player p = Bukkit.getPlayer(id);
+                    if (p != null && p.isOnline()) p.addPotionEffect(new PotionEffect(PotionEffectType.WITHER,2400,3));
                 }
-
             }, 2400L);
-            Main.getFolia().getScheduler().runAtEntityLater(p, () -> {
-
-                if (Gladiator.lutando.containsKey(p.getName())
-                        && Gladiator.lutando.get(p.getName()).equalsIgnoreCase(r.getName())
-                        && Gladiator.lutando.containsKey(r.getName())
-                        && Gladiator.lutando.get(r.getName()).equalsIgnoreCase(p.getName())) {
-
-                    removeGlad(p);
-                    removeGlad(r);
-
-                    p.sendMessage(
-                            API.NomeServer +
-                            Main.messages.getString("GladNoWinner").replace("&", "§")
-                    );
-
-                    r.sendMessage(
-                            API.NomeServer +
-                            Main.messages.getString("GladNoWinner").replace("&", "§")
-                    );
+            Main.getFolia().getScheduler().runAtEntityLater(player, () -> {
+                if (!current(match)) return;
+                finish(match,null,true);
+                for (UUID id : new UUID[]{match.first(),match.second()}) {
+                    Player p = Bukkit.getPlayer(id);
+                    if (p != null) p.sendMessage(Main.messages.getString("GladNoWinner","&7Match ended without a winner.").replace('&','§'));
                 }
-
             }, 4800L);
+        } catch (RuntimeException ex) {
+            finish(match,null,true);
+            Main.getInstance().getLogger().log(java.util.logging.Level.WARNING,"Gladiator creation failed",ex);
         }
     }
-    
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTeleportENDER(PlayerTeleportEvent event) {
+        if (event.getCause() == PlayerTeleportEvent.TeleportCause.ENDER_PEARL && fighting(event.getPlayer())) event.setCancelled(true);
+    }
     @EventHandler
-    public void onTeleportENDER(PlayerTeleportEvent e) {
-    	Player p = e.getPlayer();
-    	if (e.getCause() == TeleportCause.ENDER_PEARL && Gladiator.lutando.containsKey(p.getName())) {
-    		p.sendMessage(API.NomeServer + "§7You cannot use enderpearls on gladiator!");
-    		e.setCancelled(true);
-    	}   	
+    public void onPlayerInteractGlad(PlayerInteractEvent event) {
+        if (Habilidade.is(event.getPlayer(),"Gladiator")
+            && event.getPlayer().getInventory().getItemInMainHand().getType()==Material.IRON_BARS) event.setCancelled(true);
     }
-
-    @EventHandler
-    public void onPlayerInteractGlad(final PlayerInteractEvent e) {
-        final Player p = e.getPlayer();
-        if (p.getItemInHand().getType() == Material.IRON_BARS && Habilidade.getAbility(p).equalsIgnoreCase("Gladiator")) {
-            e.setCancelled(true);
-            p.updateInventory();
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onBlockBreak(BlockBreakEvent event) {
+        if (ownedBlocks.contains(event.getBlock().getLocation())) event.setCancelled(true);
+    }
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onBlockPlace(BlockPlaceEvent event) {
+        for (Match match : matches.values()) if (match.inside(event.getBlock().getLocation())) {
+            event.setCancelled(true); return;
         }
     }
+    @EventHandler(ignoreCancelled = true)
+    public void onExplode(EntityExplodeEvent event) { event.blockList().removeIf(b -> ownedBlocks.contains(b.getLocation())); }
+    @EventHandler(ignoreCancelled = true)
+    public void onExplode(BlockExplodeEvent event) { event.blockList().removeIf(b -> ownedBlocks.contains(b.getLocation())); }
 
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onPlyaerInteract(final PlayerInteractEvent e) {
-        if (e.getAction() == Action.LEFT_CLICK_BLOCK && e.getClickedBlock().getType() == Material.GLASS && e.getPlayer().getGameMode() != GameMode.CREATIVE && Gladiator.lutando.containsKey(e.getPlayer().getName())) {
-            e.setCancelled(true);
-            e.getClickedBlock().setType(Material.BEDROCK);
-            Player player = e.getPlayer();
-            Block block = e.getClickedBlock();
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onPlayerLeftt(PlayerQuitEvent event) { cancelForReset(event.getPlayer()); }
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onDeathGladiator(PlayerDeathEvent event) { cancelForReset(event.getEntity()); }
 
-            Main.getFolia().getScheduler().runAtEntityLater(player, () -> {
-
-                if (Gladiator.lutando.containsKey(player.getName())) {
-                    block.setType(Material.GLASS);
-                }
-
-            }, 30L);
-        }
+    public static void cancelForReset(Player player) {
+        Match match = matches.get(player.getUniqueId());
+        if (match != null) finish(match,player.getUniqueId(),true);
     }
+    public void removeGlad(Player player) { cancelForReset(player); }
 
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onBlockBreak(final BlockBreakEvent e) {
-        if (e.getBlock().getType() == Material.GLASS && e.getPlayer().getGameMode() != GameMode.CREATIVE && Gladiator.lutando.containsKey(e.getPlayer().getName())) {
-            e.setCancelled(true);
-            e.getBlock().setType(Material.BEDROCK);
-            Player player = e.getPlayer();
-            Block block = e.getBlock();
-
-            Main.getFolia().getScheduler().runAtEntityLater(player, () -> {
-
-                if (player.getGameMode() != GameMode.CREATIVE
-                        && Gladiator.lutando.containsKey(player.getName())) {
-
-                    block.setType(Material.GLASS);
-                }
-
-            }, 30L);
-        }
-    }
-    
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onPlayerLeftt(final PlayerQuitEvent e) {
-        final Player p = e.getPlayer();
-        removeGlad(p);
-        if (Gladiator.lutando.containsKey(e.getPlayer().getName())) {
-        	p.setHealth(0.0);
-        	final Player t = Bukkit.getServer().getPlayer((String)Gladiator.lutando.get(p.getName()));
-        	t.sendMessage("§7Your oponnent disconnected");
-        	if (Main.kits.getBoolean("GladiatorHasCooldown")) {
-        		if (Habilidade.is(t, "Gladiator")) {
-            	Cooldown.add(t, Main.kits.getInt("GladiatorCooldown"));
-        	}
-        	}
-        }
-        }
-
-        /**if (Gladiator.lutando.containsKey(p.getName())) {
-         final Player t = Bukkit.getServer().getPlayer((String)Gladiator.lutando.get(p.getName()));
-         Gladiator.lutando.remove(t.getName());
-         Gladiator.lutando.remove(p.getName());
-         Gladiator.gladgladiator.remove(p.getName());
-         Gladiator.gladgladiator.remove(t.getName());
-         final Location old = this.oldl.get(t.getName());
-
-         t.sendMessage(String.valueOf(API.NomeServer) + "§cO jogador " + p.getName() + " deslogou");
-         Bukkit.getScheduler().cancelTask(this.id1);
-         Bukkit.getScheduler().cancelTask(this.id2);
-         t.removePotionEffect(PotionEffectType.WITHER);
-         final Location loc = this.localizacao.get(p);
-         final List<Location> cuboid = new ArrayList<Location>();
-         for (int bX = -8; bX <= 8; ++bX) {
-         for (int bZ = -8; bZ <= 8; ++bZ) {
-         for (int bY = -1; bY <= 4; ++bY) {
-         if (bY == 4) {
-         cuboid.add(loc.clone().add((double)bX, (double)bY, (double)bZ));
-         }
-         else if (bY == -1) {
-         cuboid.add(loc.clone().add((double)bX, (double)bY, (double)bZ));
-         }
-         else if (bX == -8 || bZ == -8 || bX == 8 || bZ == 8) {
-         cuboid.add(loc.clone().add((double)bX, (double)bY, (double)bZ));
-         }
-         }
-         }
-         }
-         for (final Location loc2 : cuboid) {
-         loc2.getBlock().setType(Material.AIR);
-         this.bloco.get(loc2).setType(Material.AIR);
-         }
-         for (final Location loc2 : cuboid) {
-         loc2.getBlock().setType(Material.AIR);
-         this.bloco.get(loc2).setType(Material.AIR);
-         }
-         for (final Location loc2 : cuboid) {
-         loc2.getBlock().setType(Material.AIR);
-         this.bloco.get(loc2).setType(Material.AIR);
-         }
-         }*/
-    
-
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onDeathGladiator(final PlayerDeathEvent e) {
-        removeGlad(e.getEntity());
-    }
-
-    public void removeGlad(Player player) {
-        if (blocks.containsKey(player.getUniqueId())) {
-            for (Location location : blocks.get(player.getUniqueId())) {
-                location.getBlock().setType(Material.AIR);
+    private static void finish(Match match, UUID excluded, boolean teleport) {
+        if (!matches.remove(match.first(),match)) return;
+        matches.remove(match.second(),match);
+        lutando.remove(match.firstName()); lutando.remove(match.secondName());
+        gladgladiator.remove(match.firstName()); gladgladiator.remove(match.secondName());
+        for (UUID id : new UUID[]{match.first(),match.second()}) {
+            Player player = Bukkit.getPlayer(id);
+            if (player == null) continue;
+            player.removePotionEffect(PotionEffectType.WITHER);
+            if (teleport && !id.equals(excluded) && player.isOnline() && !player.isDead()) {
+                player.teleport(match.returnLocation(id));
+                if (Main.kits.getBoolean("GladiatorHasCooldown") && Habilidade.is(player,"Gladiator"))
+                    Cooldown.add(player, Main.kits.getInt("GladiatorCooldown"));
             }
         }
-        gladgladiator.remove(player.getName());
-        blocks.remove(player.getUniqueId());
-        localizacao.remove(player);
-        player.removePotionEffect(PotionEffectType.WITHER);
-        if (Gladiator.lutando.containsKey(player.getName())) {
-            final Player t = Bukkit.getServer().getPlayer((String)Gladiator.lutando.get(player.getName()));
-            if (oldl.containsKey(t.getName())) {
-
-                Main.getFolia().getScheduler().teleportAsync(t, oldl.get(t.getName()));
-            }
-            if (oldl.containsKey(player.getName())) {
-
-                Main.getFolia().getScheduler().teleportAsync(t, oldl.get(player.getName()));
-            }
-            if (Main.kits.getBoolean("GladiatorHasCooldown")) {
-            	Cooldown.add(t, Main.kits.getInt("GladiatorCooldown"));
-            	}
-            t.removePotionEffect(PotionEffectType.WITHER);
-            Gladiator.lutando.remove(t.getName());
-            Gladiator.lutando.remove(player.getName());
-            gladgladiator.remove(t.getName());
-            blocks.remove(t.getUniqueId());
-            localizacao.remove(t);
-            oldl.remove(t.getName());
+        for (Location at : match.shell()) {
+            if (ownedBlocks.remove(at) && at.getBlock().getType() == Material.GLASS) at.getBlock().setType(Material.AIR,false);
         }
-        oldl.remove(player.getName());
-        
-        /**
-         *
-         *         final Player p = e.getEntity();
-         *         if (Gladiator.lutando.containsKey(p.getName())) {
-         *             final Player k = Bukkit.getServer().getPlayer((String)Gladiator.lutando.get(p.getName()));
-         *             final Location old = this.oldl.get(p.getName());
-         *            
-         *             k.sendMessage(String.valueOf(API.NomeServer) + "§7Voce ganhou a batalha contra " + p.getName());
-         *             Bukkit.getScheduler().cancelTask(this.id1);
-         *             Bukkit.getScheduler().cancelTask(this.id2);
-         *             k.removePotionEffect(PotionEffectType.WITHER);
-         *             k.addPotionEffect(new PotionEffect(PotionEffectType.DAMAGE_RESISTANCE, 100, 10));
-         *             Gladiator.lutando.remove(k.getName());
-         *             Gladiator.lutando.remove(p.getName());
-         *             Gladiator.gladgladiator.remove(p.getName());
-         *             Gladiator.gladgladiator.remove(k.getName());
-         *             final Location loc = this.localizacao.get(p);
-         *             final List<Location> cuboid = new ArrayList<Location>();
-         *             cuboid.clear();
-         *             for (int bX = -8; bX <= 8; ++bX) {
-         *                 for (int bZ = -8; bZ <= 8; ++bZ) {
-         *                     for (int bY = -1; bY <= 4; ++bY) {
-         *                         if (bY == 4) {
-         *                             cuboid.add(loc.clone().add((double)bX, (double)bY, (double)bZ));
-         *                         }
-         *                         else if (bY == -1) {
-         *                             cuboid.add(loc.clone().add((double)bX, (double)bY, (double)bZ));
-         *                         }
-         *                         else if (bX == -8 || bZ == -8 || bX == 8 || bZ == 8) {
-         *                             cuboid.add(loc.clone().add((double)bX, (double)bY, (double)bZ));
-         *                         }
-         *                     }
-         *                 }
-         *             }
-         *             for (final Location loc2 : cuboid) {
-         *                 loc2.getBlock().setType(Material.AIR);
-         *                 if (this.bloco.containsKey(loc2)) {
-         *                     this.bloco.get(loc2).setType(Material.AIR);
-         *                 }
-         *             }
-         *         }
-         *
-         */
     }
-
+    public static void shutdown() {
+        for (Match match : new HashSet<>(matches.values())) finish(match,null,false);
+        ownedBlocks.clear();
+    }
 }
