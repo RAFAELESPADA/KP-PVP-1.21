@@ -1,0 +1,20 @@
+name: Java 21 source checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  version-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compile and run standalone regression tests
+        run: |
+          mkdir -p build/source-checks
+          javac --release 21 -d build/source-checks src/me/RafaelAulerDeMeloAraujo/Listeners/BuildVersion.java tests/BuildVersionTest.java
+          java -cp build/source-checks BuildVersionTest
