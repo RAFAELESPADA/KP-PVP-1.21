@@ -304,55 +304,10 @@ getFolia().getScheduler().runTimer(
 	    
 	    
 
-    if ((Bukkit.getVersion().contains("1.14") || (Bukkit.getVersion().contains("1.15") || (Bukkit.getVersion().contains("1.16") || (Bukkit.getVersion().contains("1.17") || (Bukkit.getVersion().contains("1.18") || (Bukkit.getVersion().contains("1.19") || (Bukkit.getVersion().contains("1.20") || (Bukkit.getVersion().contains("1.21") || (Bukkit.getVersion().contains("28.") || (Bukkit.getVersion().contains("27.") || (Bukkit.getVersion().contains("26.")))))))))))))
-    {
-      getConfig().options().copyDefaults(true);
-      getConfig().options().copyHeader(true);
-      saveConfig();
-      Bukkit.getConsoleSender().sendMessage("§e[KP-PVP] §aThe server is using 1.20/1.21+ MINECRAFT VERSION");
-      Bukkit.getConsoleSender().sendMessage("§e[KP-PVP] §aAltering config sounds to 1.20 Sounds...");
-getConfig().options().copyDefaults(true);
-getConfig().options().copyHeader(true);
-saveConfig();
-if (!("ENTITY_PLAYER_LEVELUP".equals(getConfig().getString("Sound.Join")) && "UI_BUTTON_CLICK".equals(getConfig().getString("Sound.1v1")))) {
-getConfig().set("Sound.Kit", "ENTITY_ITEM_PICKUP");
-getConfig().set("Sound.ShopMenu", "BLOCK_CHEST_OPEN");
-getConfig().set("Sound.KitUse", "ENTITY_ENDER_DRAGON_HURT");
-getConfig().set("Sound.Soup", "ENTITY_GENERIC_EAT");
-getConfig().set("Sound.Fisherman", "ENTITY_ENDERMAN_TELEPORT");
-getConfig().set("Sound.Spiderman", "ENTITY_SLIME_JUMP");
-getConfig().set("Sound.Respawn", "ENTITY_PLAYER_LEVELUP");
-getConfig().set("Sound.Join", "ENTITY_PLAYER_LEVELUP");
-getConfig().set("Sound.KitMenu", "BLOCK_WOODEN_DOOR_CLOSE");
-getConfig().set("Sound.SpongeUse", "ENTITY_ENDERMAN_TELEPORT");
-getConfig().set("Sound.BowlDrop", "ENTITY_ITEM_PICKUP");
-getConfig().set("Sound.ErrorMessage", "ENTITY_ARROW_HIT_PLAYER");
-getConfig().set("Sound.SucefullMessage", "ENTITY_EXPERIENCE_ORB_PICKUP");
-getConfig().set("Sound.NoPermissionMessage", "ENTITY_WITHER_SHOOT");
-getConfig().set("Sound.SwitcherShoot", "ENTITY_ENDERMAN_TELEPORT");
-getConfig().set("Sound.Timelord", "ENTITY_WITHER_SPAWN");
-getConfig().set("Sound.ItemDespawn", "BLOCK_LAVA_POP");
-getConfig().set("Sound.Stomper", "ENTITY_FIREWORK_ROCKET_BLAST");
-getConfig().set("Sound.NarutoAbility", "ENTITY_BLAZE_DEATH");
-getConfig().set("Sound.CommandsSounds", "UI_BUTTON_CLICK");
-getConfig().set("Sound.ClickTest", "UI_BUTTON_CLICK");
-getConfig().set("Sound.1v1", "UI_BUTTON_CLICK");
-getConfig().set("Sound.Respawning", "UI_BUTTON_CLICK");
-getConfig().set("Sound.RespawnSucess", "ENTITY_EXPERIENCE_ORB_PICKUP");
-getConfig().set("Sound.ShopMenu-Click", "ENTITY_PLAYER_LEVELUP");
-getConfig().set("Sound.Airman-Fly", "ENTITY_ENDERMAN_SCREAM");
-getConfig().set("Sound.DoubleJump-Ability", "ENTITY_FIREWORK_ROCKET_BLAST");
-getConfig().set("Sound.StomperDamage", "BLOCK_ANVIL_LAND");
-getConfig().set("Sound.AnchorHit", "BLOCK_ANVIL_LAND");
-getConfig().set("Sound.RyuAbility", "ENTITY_GENERIC_EXPLODE");
-Bukkit.getConsoleSender().sendMessage("§e[KP-PVP] §aDone! All Sounds have been modified to 1.20+ Sounds.");
-
-}
-else {
-	Bukkit.getConsoleSender().sendMessage("§e[KP-PVP] §aNo need to alter the sounds names in config again.");
-
-}
-registerEvents();
+    migrateLegacySounds();
+    getConfig().options().copyDefaults(true);
+    saveConfig();
+    registerEvents();
 Bukkit.getConsoleSender().sendMessage("§e[KP-PVP] §aSetupping warps");
 settings.setup(this);
 Bukkit.getConsoleSender().sendMessage("§e[KP-PVP] §aWarps Loaded");
@@ -364,9 +319,48 @@ Bukkit.getConsoleSender().sendMessage("§e[KP-PVP] §aStorage: " + WaveBukkit.st
 Bukkit.getConsoleSender().sendMessage("§e[KP-PVP] §chttps://www.spigotmc.org/resources/kp-pvp-the-ultimate-kitpvp-plugin.50969/");
 Bukkit.getConsoleSender().sendMessage("§e[KP-PVP] §2Your version is: §e" + Main.getInstance().getDescription().getVersion());
 startDiscordIntegration();
-  
 }
-  
+
+private void migrateLegacySounds() {
+    migrateSound("Kit", "ITEM_PICKUP", "ENTITY_ITEM_PICKUP");
+    migrateSound("ShopMenu", "CHEST_OPEN", "BLOCK_CHEST_OPEN");
+    migrateSound("KitUse", "ENDERDRAGON_HIT", "ENTITY_ENDER_DRAGON_HURT");
+    migrateSound("Soup", "EAT", "ENTITY_GENERIC_EAT");
+    migrateSound("Fisherman", "ENDERMAN_TELEPORT", "ENTITY_ENDERMAN_TELEPORT");
+    migrateSound("Spiderman", "SLIME_WALK", "ENTITY_SLIME_JUMP");
+    migrateSound("Respawn", "LEVEL_UP", "ENTITY_PLAYER_LEVELUP");
+    migrateSound("Join", "LEVEL_UP", "ENTITY_PLAYER_LEVELUP");
+    migrateSound("KitMenu", "DOOR_CLOSE", "BLOCK_WOODEN_DOOR_CLOSE");
+    migrateSound("SpongeUse", "ENDERMAN_TELEPORT", "ENTITY_ENDERMAN_TELEPORT");
+    migrateSound("BowlDrop", "ITEM_PICKUP", "ENTITY_ITEM_PICKUP");
+    migrateSound("ErrorMessage", "ARROW_HIT", "ENTITY_ARROW_HIT_PLAYER");
+    migrateSound("ItemDespawn", "LAVA_POP", "BLOCK_LAVA_POP");
+    migrateSound("SucefullMessage", "ORB_PICKUP", "ENTITY_EXPERIENCE_ORB_PICKUP");
+    migrateSound("NoPermissionMessage", "WITHER_SHOOT", "ENTITY_WITHER_SHOOT");
+    migrateSound("SwitcherShoot", "ENDERMAN_TELEPORT", "ENTITY_ENDERMAN_TELEPORT");
+    migrateSound("Timelord", "WITHER_SPAWN", "ENTITY_WITHER_SPAWN");
+    migrateSound("Stomper", "FIREWORK_BLAST", "ENTITY_FIREWORK_ROCKET_BLAST");
+    migrateSound("NarutoAbility", "BLAZE_DEATH", "ENTITY_BLAZE_DEATH");
+    migrateSound("CommandsSounds", "BURP", "UI_BUTTON_CLICK");
+    migrateSound("ShopMenu-Click", "LEVEL_UP", "ENTITY_PLAYER_LEVELUP");
+    migrateSound("Streak", "LEVEL_UP", "ENTITY_PLAYER_LEVELUP");
+    migrateSound("Airman-Fly", "ENDERMAN_SCREAM", "ENTITY_ENDERMAN_SCREAM");
+    migrateSound("DoubleJump-Ability", "FIREWORK_BLAST2", "ENTITY_FIREWORK_ROCKET_BLAST");
+    migrateSound("StomperDamage", "ANVIL_LAND", "BLOCK_ANVIL_LAND");
+    migrateSound("1v1", "CLICK", "UI_BUTTON_CLICK");
+    migrateSound("ClickTest", "CLICK", "UI_BUTTON_CLICK");
+    migrateSound("AnchorHit", "ANVIL_BREAK", "BLOCK_ANVIL_LAND");
+    migrateSound("RyuAbility", "EXPLODE", "ENTITY_GENERIC_EXPLODE");
+    migrateSound("Respawning", "CLICK", "UI_BUTTON_CLICK");
+    migrateSound("RespawnSucess", "ORB_PICKUP", "ENTITY_EXPERIENCE_ORB_PICKUP");
+}
+
+private void migrateSound(String key, String legacy, String modern) {
+    String path = "Sound." + key;
+    String configured = getConfig().getString(path);
+    if (configured == null || legacy.equalsIgnoreCase(configured)) {
+        getConfig().set(path, modern);
+    }
 }
 public static void handleTopPlayers(Location location) {
 	Plugin lb = Bukkit.getPluginManager().getPlugin("ajLeaderboards");
