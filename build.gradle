@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id 'jacoco'
 }
 
 group = 'me.RafaelAulerDeMeloAraujo'
@@ -8,11 +9,17 @@ version = 'BUILD-207'
 java {
     toolchain { languageVersion = JavaLanguageVersion.of(21) }
 }
+repositories { mavenCentral() }
+jacoco { toolVersion = '0.8.13' }
 
 def dependencyDir = file(findProperty('kppvpLibs') ?: 'libs')
 def externalJars = fileTree(dir: dependencyDir, include: ['*.jar'])
 dependencies {
     compileOnly externalJars
+    testImplementation externalJars
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 sourceSets {
@@ -21,6 +28,9 @@ sourceSets {
         resources.srcDirs = ['.']
         resources.include 'plugin.yml', 'config.yml', '1v1.yml', 'settings.yml', 'messages.yml', 'kits.yml'
     }
+    test {
+        java.srcDirs = ['tests']
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -28,14 +38,83 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 21
 }
 
-tasks.named('compileJava') {
-    doFirst {
+tasks.register('verifyLocalDependencies') {
+    inputs.files(externalJars)
+    doLast {
         if (externalJars.files.empty) {
-            throw new GradleException("Missing external dependencies. Add the server API and dependency JARs to libs/ or set -PkppvpLibs=/path/to/jars. See MODERNIZATION.md.")
+            throw new GradleException("Missing compile/runtime API JARs. Supply the exact dependencies under libs/ or -PkppvpLibs=/path/to/jars.")
         }
+        def manifest = file(findProperty('kppvpDependencyManifest') ?: 'dependencies.sha256')
+        if (!manifest.isFile()) {
+            if (project.hasProperty('requireDependencyLock')) {
+                throw new GradleException("Missing dependency manifest. Run gradle writeDependencyManifest with verified dependencies.")
+            }
+            logger.warn("External dependency versions are not locked. Use -PrequireDependencyLock for reproducible builds.")
+            return
+        }
+        def expected = manifest.readLines('UTF-8').findAll { !it.isBlank() && !it.startsWith('#') }.collectEntries {
+            def parts = it.split('  ',2)
+            if (parts.length != 2) throw new GradleException("Malformed dependency manifest entry")
+            [(parts[1]): parts[0]]
+        }
+        def actual = externalJars.files.collectEntries { jar ->
+            def hash = java.security.MessageDigest.getInstance('SHA-256')
+            jar.withInputStream { stream ->
+                byte[] buffer = new byte[8192]
+                int count
+                while ((count = stream.read(buffer)) != -1) hash.update(buffer,0,count)
+            }
+            [(jar.name): hash.digest().encodeHex().toString()]
+        }
+        if (actual != expected) throw new GradleException("Local dependency hashes differ from the lock manifest.")
     }
 }
 
+tasks.register('writeDependencyManifest') {
+    doLast {
+        if (externalJars.files.empty) throw new GradleException("No local dependency JARs found.")
+        def manifest = file(findProperty('kppvpDependencyManifest') ?: 'dependencies.sha256')
+        manifest.text = externalJars.files.sort { it.name }.collect { jar ->
+            def digest = java.security.MessageDigest.getInstance('SHA-256')
+            jar.withInputStream { stream ->
+                byte[] buffer = new byte[8192]
+                int count
+                while ((count = stream.read(buffer)) != -1) digest.update(buffer,0,count)
+            }
+            digest.digest().encodeHex().toString() + '  ' + jar.name
+        }.join('\n') + '\n'
+    }
+}
+tasks.named('compileJava') { dependsOn 'verifyLocalDependencies' }
+
+tasks.named('test') {
+    useJUnitPlatform()
+    finalizedBy 'jacocoTestReport'
+}
+tasks.named('jacocoTestReport') {
+    dependsOn 'test'
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = true
+    }
+}
+tasks.named('jacocoTestCoverageVerification') {
+    dependsOn 'test'
+    violationRules {
+        rule {
+            element = 'BUNDLE'
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.86
+            }
+        }
+    }
+}
+tasks.register('verifyRelease') {
+    dependsOn 'build', 'jacocoTestCoverageVerification'
+}
 tasks.named('jar') {
     archiveBaseName = 'KP-PVP'
     preserveFileTimestamps = false
