@@ -339,27 +339,23 @@ Habilidade.setAbility(p, "SumoFight");
     lutadores.put(p2.getName(), p1.getName());
     frezze.add(p1); frezze.add(p2);
     try {
-        var a = Main.getFolia().getScheduler().teleportAsync(p1, first);
-        var b = Main.getFolia().getScheduler().teleportAsync(p2, second);
-        a.thenCombine(b, (x, y) -> Boolean.TRUE.equals(x) && Boolean.TRUE.equals(y))
-            .whenComplete((ok, error) -> Main.getFolia().getScheduler().runNextTick(task -> {
-                if (!ROUNDS.current(round)) return;
-                if (error != null || !Boolean.TRUE.equals(ok) || !eligible(p1) || !eligible(p2)) {
-                    if (endRound(round, p1, p2)) { returnWaiting(p1); returnWaiting(p2); }
-                    return;
-                }
-                set1v1(p1); set1v1(p2);
-                for (Player online : Bukkit.getOnlinePlayers()) {
-                    if (!online.equals(p1) && !online.equals(p2)) {
-                        p1.hidePlayer(Main.getInstance(), online);
-                        p2.hidePlayer(Main.getInstance(), online);
-                    }
-                }
-                hide.add(p1); hide.add(p2);
-                p1.showPlayer(Main.getInstance(), p2);
-                p2.showPlayer(Main.getInstance(), p1);
-                countdown(round, p1, p2, 3);
-            }));
+        // Paper main-thread teleport keeps reservation and both teleports in one
+        // execution turn; an async completion from an old round cannot move players.
+        if (!p1.teleport(first) || !p2.teleport(second) || !eligible(p1) || !eligible(p2)) {
+            if (endRound(round,p1,p2)) { returnWaiting(p1); returnWaiting(p2); }
+            return;
+        }
+        set1v1(p1); set1v1(p2);
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (!online.equals(p1) && !online.equals(p2)) {
+                p1.hidePlayer(Main.getInstance(), online);
+                p2.hidePlayer(Main.getInstance(), online);
+            }
+        }
+        hide.add(p1); hide.add(p2);
+        p1.showPlayer(Main.getInstance(), p2);
+        p2.showPlayer(Main.getInstance(), p1);
+        countdown(round,p1,p2,3);
     } catch (RuntimeException ex) {
         if (endRound(round, p1, p2)) { returnWaiting(p1); returnWaiting(p2); }
         Main.getInstance().getLogger().warning("Could not prepare Sumo arena: " + ex.getMessage());
