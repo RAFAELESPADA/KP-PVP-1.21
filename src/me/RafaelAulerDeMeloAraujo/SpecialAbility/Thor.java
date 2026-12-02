@@ -86,7 +86,7 @@ p.getWorld().strikeLightning(loc);
 p.getWorld().strikeLightning(loc);
 /*  80 */       Cooldown.add(p, Main.kits.getInt("ThorCooldown"));
 /*  81 */       Main.getFolia().getScheduler().runAtEntityLater(p, () -> {
-    Cooldown.remove(p);
+    if (!p.isOnline() || !Habilidade.is(p, "Thor") || Cooldown.add(p)) return;
     p.sendMessage(API.fimcooldown);
 }, Main.kits.getInt("ThorCooldown") * 20L);
 }
