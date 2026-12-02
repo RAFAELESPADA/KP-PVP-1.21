@@ -43,8 +43,9 @@ public final class Habilidade {
         REGISTRY.remove(player.getUniqueId());
     }
 
-    private static void clearTransientState(Player player) {
+    public static void clearTransientState(Player player) {
         Cooldown.remove(player);
+        cooldown1.WaveCooldown2.map.remove(player.getUniqueId());
         Ninja.clearTarget(player);
         TimeLord.clearFreeze(player);
         Phantom.clearFlight(player);
