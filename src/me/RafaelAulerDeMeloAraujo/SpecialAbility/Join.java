@@ -691,6 +691,10 @@ public void leaveKitPvP(Player p) {
     }
 }
 
+public static boolean isLeaving(Player player) {
+    return pendingLeaves.containsKey(player.getUniqueId());
+}
+
 public static void cancelPendingLeave(Player player) {
     pendingLeaves.remove(player.getUniqueId());
 }
