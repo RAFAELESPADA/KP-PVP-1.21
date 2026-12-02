@@ -275,7 +275,7 @@ public class Gladiator implements Listener {
         	final Player t = Bukkit.getServer().getPlayer((String)Gladiator.lutando.get(p.getName()));
         	t.sendMessage("§7Your oponnent disconnected");
         	if (Main.kits.getBoolean("GladiatorHasCooldown")) {
-        		if (Habilidade.getAbility(t) == "Gladiator") {
+        		if (Habilidade.is(t, "Gladiator")) {
             	Cooldown.add(t, Main.kits.getInt("GladiatorCooldown"));
         	}
         	}
