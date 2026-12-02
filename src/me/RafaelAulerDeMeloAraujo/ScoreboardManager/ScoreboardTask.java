@@ -1,47 +1,41 @@
 package me.RafaelAulerDeMeloAraujo.ScoreboardManager;
 
-
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scoreboard.Scoreboard;
-
 import me.RafaelAulerDeMeloAraujo.Coins.Coins;
-import me.RafaelAulerDeMeloAraujo.Coins.XP;
 import me.RafaelAulerDeMeloAraujo.SpecialAbility.Habilidade;
-import me.RafaelAulerDeMeloAraujo.main.AntiDeathDrop;
+import me.RafaelAulerDeMeloAraujo.main.Main;
 import net.wavemc.core.bukkit.WaveBukkit;
-import net.wavemc.core.bukkit.account.WavePlayer;
 
-public class ScoreboardTask extends BukkitRunnable
-{
-
-	
-	
-
-	  public static void start()
-	  {
-		  for (Player player : Bukkit.getOnlinePlayers()) {
-	    	if (player.getScoreboard().getObjective("pvp") == null) {
-				return;
-			}
-			Scoreboard scoreboard = player.getScoreboard();
-			 WavePlayer Sun8oxData = WaveBukkit.getInstance().getPlayerManager().getPlayer(player.getName());
-				int ks = Sun8oxData.getPvp().getKillstreak();
-			scoreboard.getTeam("kit").setSuffix(Habilidade.getAbility(player));
-			scoreboard.getTeam("kills").setSuffix(String.valueOf(AntiDeathDrop.GetKills(player.getUniqueId())));
-			scoreboard.getTeam("deaths").setSuffix(String.valueOf(AntiDeathDrop.GetDeaths(player.getUniqueId())));
-			scoreboard.getTeam("killstreak").setSuffix(String.valueOf((ks)));
-			scoreboard.getTeam("coins").setSuffix(String.valueOf(Coins.getCoins(player)));
-			scoreboard.getTeam("xp").setSuffix(String.valueOf(XP.getXP(player.getUniqueId())));
-			scoreboard.getTeam("level").setSuffix(String.valueOf(Level.getLevel(player.getUniqueId())));
-		}
-	  }
-	      public void run()
-	      {
-	       start();
-	      }
-	      {
+public final class ScoreboardTask extends BukkitRunnable {
+    public static void start() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (Main.getFolia().isFolia()) {
+                Main.getFolia().getScheduler().runAtEntity(player,task -> update(player));
+            } else update(player);
+        }
+    }
+    private static void update(Player player) {
+        if (!player.isOnline()) return;
+        Scoreboard board = player.getScoreboard();
+        if (board.getObjective("pvp")==null) return;
+        var account = WaveBukkit.getPlayerManager().getPlayer(player.getName());
+        if (account==null || account.getPvp()==null) return;
+        var stats=account.getPvp();
+        int xp=Math.max(0,stats.getXp());
+        suffix(board,"kit",Habilidade.getAbility(player));
+        suffix(board,"kills",Integer.toString(stats.getKills()));
+        suffix(board,"deaths",Integer.toString(stats.getDeaths()));
+        suffix(board,"killstreak",Integer.toString(stats.getKillstreak()));
+        suffix(board,"coins",Integer.toString(Coins.getCoins(player)));
+        suffix(board,"xp",Integer.toString(xp));
+        suffix(board,"level",Integer.toString(LevelMath.level(xp,Level.requirement())));
+    }
+    private static void suffix(Scoreboard board,String key,String value) {
+        var team=board.getTeam(key);
+        if (team!=null && !team.getSuffix().equals(value)) team.setSuffix(value);
+    }
+    @Override public void run() { start(); }
 }
-}
-	    
