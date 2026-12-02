@@ -732,6 +732,11 @@ public static FileConfiguration kits = YamlConfiguration.loadConfiguration(kitsf
 
 @Override
 public void onDisable() {
+    if (foliaLib != null && !foliaLib.isFolia()) {
+        Gladiator.shutdown();
+        X1.shutdown();
+        Sumo.shutdown();
+    }
     stopDiscordIntegration();
     Cooldown.clearAll();
     Habilidade.clearAll();
