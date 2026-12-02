@@ -35,8 +35,12 @@ configurations {
 dependencies {
     publicApis 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
     publicApis('com.github.MilkBowl:VaultAPI:1.7.1') { transitive = false }
-    publicApis 'com.sk89q.worldguard:worldguard-bukkit:7.0.15'
-    publicApis 'com.sk89q.worldedit:worldedit-bukkit:7.3.19'
+    // The server supplies shared libraries. Do not import conflicting strict
+    // Mojang runtime constraints from the integration plugins.
+    publicApis('com.sk89q.worldguard:worldguard-bukkit:7.0.15') { transitive = false }
+    publicApis('com.sk89q.worldguard:worldguard-core:7.0.15') { transitive = false }
+    publicApis('com.sk89q.worldedit:worldedit-bukkit:7.3.19') { transitive = false }
+    publicApis('com.sk89q.worldedit:worldedit-core:7.3.19') { transitive = false }
     publicApis 'me.clip:placeholderapi:2.12.2'
     publicApis 'maven.modrinth:w02MKsTg:t9gURTWO' // DecentHolograms 2.9.10
     publicApis 'maven.modrinth:C9BKEl8Y:6nwpDKtA' // ajLeaderboards 2.11.0
@@ -47,6 +51,7 @@ dependencies {
     testImplementation externalJars
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.mockito:mockito-core:5.15.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -135,7 +140,7 @@ tasks.named('jacocoTestCoverageVerification') {
             limit {
                 counter = 'LINE'
                 value = 'COVEREDRATIO'
-                minimum = 0.86
+                minimum = 0.93
             }
         }
     }
