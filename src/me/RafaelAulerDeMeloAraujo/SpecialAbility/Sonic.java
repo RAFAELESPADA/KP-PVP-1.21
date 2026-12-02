@@ -137,7 +137,7 @@ if (Cooldown.add(p)) {
 
 }, 60L);
 /*     */  Main.getFolia().getScheduler().runAtEntityLater(p, () -> { 
-    Cooldown.remove(p);     
+    if (!p.isOnline() || !Habilidade.is(p, "Sonic") || Cooldown.add(p)) return;
        p.sendMessage(
             Main.messages.getString("SonicCooldownEnd")
                 .replace("&", "§")
