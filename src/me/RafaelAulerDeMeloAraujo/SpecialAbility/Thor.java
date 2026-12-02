@@ -58,7 +58,7 @@ import org.bukkit.ChatColor;
 /*  60 */       return;
 /*     */     }
 /*  62 */     if ((p.getItemInHand().getType() == Material.GOLDEN_AXE) && 
-/*  63 */       (Habilidade.getAbility(p) == "Thor"))
+/*  63 */       (Habilidade.is(p, "Thor")))
 /*     */     {
 /*  65 */       if (Cooldown.add(p))
 /*     */       {
@@ -116,7 +116,7 @@ p.getWorld().strikeLightning(loc);
 /* 111 */       return;
 /*     */     }
 /* 113 */     Player p = (Player)e.getEntity();
-/* 114 */     if ((Habilidade.getAbility(p) == "Thor") && (e.getCause() == EntityDamageEvent.DamageCause.LIGHTNING)) {
+/* 114 */     if ((Habilidade.is(p, "Thor")) && (e.getCause() == EntityDamageEvent.DamageCause.LIGHTNING)) {
 /* 115 */       e.setCancelled(true);
 /*     */   }
 /*     */ }
