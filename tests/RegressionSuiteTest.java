@@ -7,4 +7,5 @@ final class RegressionSuiteTest {
     @Test void sessionPersistence() throws Exception { SessionPersistenceTest.main(new String[0]); }
     @Test void roundRegistry() throws Exception { RoundRegistryTest.main(new String[0]); }
     @Test void presentationLogic() throws Exception { PresentationLogicTest.main(new String[0]); }
+    @Test void registryEdgeCases() throws Exception { RegistryEdgeCasesTest.main(new String[0]); }
 }
