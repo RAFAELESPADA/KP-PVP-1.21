@@ -49,6 +49,7 @@ public final class Habilidade {
         Ninja.clearTarget(player);
         TimeLord.clearFreeze(player);
         Phantom.clearFlight(player);
+        DashAbility.cancel(player);
     }
 
     public static void clearAll() { REGISTRY.clear(); }
