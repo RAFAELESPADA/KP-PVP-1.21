@@ -435,14 +435,6 @@ Bukkit.getConsoleSender().sendMessage("Putting " + p.getName() + " back on KITPV
 	/*     */ 
 }
 /*     */   
-@EventHandler
-/*     */   public void onLeave2(PlayerQuitEvent e)
-/*     */   {
-/* 117 */     Player p = e.getPlayer();
-if (X1.inx1.contains(p)) {
-	X1.sair1v1(p);
-}
-}
 /*     */  @EventHandler(priority = EventPriority.HIGHEST)
 public void onLeave(PlayerQuitEvent e) {
     Player p = e.getPlayer();
@@ -618,7 +610,9 @@ public void restoreLocationAfterQuit(PlayerJoinEvent event) {
             || main.getConfig().getBoolean("PlayersRemainOnKitPvPOnLeave")
             || main.getConfig().getBoolean("bungeemode")
             || player.getGameMode() == GameMode.SPECTATOR) return;
-    if (!Join.isLeaving(player)) new Join(main).leaveKitPvP(player);
+    if (!Join.isLeaving(player) && !X1.participating(player)
+            && !me.RafaelAulerDeMeloAraujo.X1.Sumo.participating(player)
+            && !Gladiator.fighting(player)) new Join(main).leaveKitPvP(player);
 }
 
 @EventHandler
@@ -649,7 +643,7 @@ public void restoreLocationAfterQuit(PlayerJoinEvent event) {
 		e.setCancelled(true);	
 		return;
 	}
-	if (X1.lutadores.containsKey(p.getName())) {
+	if (X1.fighting(p) || me.RafaelAulerDeMeloAraujo.X1.Sumo.fighting(p) || Gladiator.fighting(p)) {
 		p.sendMessage("§cYou are in combat!");
 		e.setCancelled(true);
 		return;
@@ -658,26 +652,10 @@ public void restoreLocationAfterQuit(PlayerJoinEvent event) {
 	 e.setCancelled(true);
 	 p.getInventory().clear();
 	 p.setHealth(1.0);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
+     X1.forget(p);
+     me.RafaelAulerDeMeloAraujo.X1.Sumo.forget(p);
 		/*     */       p.setGameMode(GameMode.SURVIVAL);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
 	 Cooldown.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
-	 X1.inx1.remove(p);
 	 API.darEfeito(p, PotionEffectType.SLOWNESS, 99, 6);
 	 Main.getFolia().getScheduler().runAtEntityLater(p, () -> {
 
@@ -692,8 +670,6 @@ public void restoreLocationAfterQuit(PlayerJoinEvent event) {
 	/*  77 */       me.RafaelAulerDeMeloAraujo.SpecialAbility.Cooldown.remove(p);
 	/*  78 */       Deshfire.cooldownm.remove(p);
 	/*  79 */       Deshfire.armadura.remove(p);
-	/*  80 */       Gladiator.lutando.remove(p);
-	/*  81 */       Gladiator.gladgladiator.remove(p);
 	/*  82 */       org.bukkit.World w = org.bukkit.Bukkit.getServer().getWorld(Main.plugin.getConfig().getString("Spawn.World"));
 	/*  83 */       double x = Main.plugin.getConfig().getDouble("Spawn.X");
 	/*  84 */       double y = Main.plugin.getConfig().getDouble("Spawn.Y");
