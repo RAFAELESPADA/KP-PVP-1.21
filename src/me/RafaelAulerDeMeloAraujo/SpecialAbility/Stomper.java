@@ -53,7 +53,7 @@ if (API.isInRegion(p)) {
 	  e.setCancelled(true);
 	  return;
 }
-if (Habilidade.getAbility(plr) == "AntiStomper") {
+if (Habilidade.is(plr, "AntiStomper")) {
 	p.sendMessage(ChatColor.AQUA + "You stomped a AntiStomper and your");
 	p.sendMessage(ChatColor.AQUA + "Stomper failed");
 	plr.sendMessage(ChatColor.AQUA + "a AntiStomper kit protect everyone nearby from a stomper");
