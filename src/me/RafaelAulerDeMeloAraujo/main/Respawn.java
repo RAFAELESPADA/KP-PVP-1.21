@@ -112,7 +112,7 @@ public class Respawn implements Listener {
 					}, 20L);
 							
 						}
-				else if (Habilidade.getAbility(p) == "FPS") {
+				else if (Habilidade.is(p, "FPS")) {
 					TitleAPI.sendTitle(
 						    p,
 						    20,
