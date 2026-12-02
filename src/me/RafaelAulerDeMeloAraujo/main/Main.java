@@ -734,6 +734,9 @@ public static FileConfiguration kits = YamlConfiguration.loadConfiguration(kitsf
 public void onDisable() {
     stopDiscordIntegration();
     Cooldown.clearAll();
+    Habilidade.clearAll();
+    TimeLord.clearAll();
+    cooldown1.WaveCooldown2.map.clear();
 
     if (trainingArea != null) {
         try {
