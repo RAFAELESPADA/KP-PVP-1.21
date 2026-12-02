@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 plugins {
     id 'java'
     id 'jacoco'
@@ -58,7 +60,7 @@ tasks.register('verifyLocalDependencies') {
             [(parts[1]): parts[0]]
         }
         def actual = externalJars.files.collectEntries { jar ->
-            def hash = java.security.MessageDigest.getInstance('SHA-256')
+            def hash = MessageDigest.getInstance('SHA-256')
             jar.withInputStream { stream ->
                 byte[] buffer = new byte[8192]
                 int count
@@ -75,7 +77,7 @@ tasks.register('writeDependencyManifest') {
         if (externalJars.files.empty) throw new GradleException("No local dependency JARs found.")
         def manifest = file(findProperty('kppvpDependencyManifest') ?: 'dependencies.sha256')
         manifest.text = externalJars.files.sort { it.name }.collect { jar ->
-            def digest = java.security.MessageDigest.getInstance('SHA-256')
+            def digest = MessageDigest.getInstance('SHA-256')
             jar.withInputStream { stream ->
                 byte[] buffer = new byte[8192]
                 int count
