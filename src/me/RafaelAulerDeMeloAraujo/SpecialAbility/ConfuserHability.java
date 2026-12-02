@@ -38,7 +38,7 @@ import me.RafaelAulerDeMeloAraujo.main.Main;
 	    {
 	      LivingEntity entity = (LivingEntity)e.getEntity();
 	      Player p = (Player)e.getDamager();
-	      if (Habilidade.getAbility(p) == "Confuser")
+	      if (Habilidade.is(p, "Confuser"))
 	      {
 	        Random rand = new Random();
 	        int percent = rand.nextInt(100);
