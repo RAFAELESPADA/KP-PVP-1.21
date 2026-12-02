@@ -72,3 +72,10 @@ Remaining validation: full plugin build with exact external dependencies; testin
 - SessionPersistenceTest checks local journal round-trip, replacement, deletion, malformed inputs and activation token isolation.
 
 Still required: full plugin build, database integration and multiplayer tests, crash-safe inventory recovery, and cross-region Folia certification. The return journal records local world UUIDs, not cross-server routes. WorldGuard, exact dependency versions, and combat event behavior must be validated in staging.
+
+## Fifth modernization pass
+- X1 and Sumo use one reserved round per configured arena, with UUID identity, countdown state, and conditional exactly-once in-memory completion. Invitation expiry checks activation identity. Round start checks both teleports on Paper; countdown timers verify the current round, and disconnect removes both sides of the old match.
+- Combat isolation rejects outside direct and player-projectile hits and blocks countdown damage. Sumo keeps zero-damage hits and water defeat; duplicate movement events cannot award the same round twice. Statistics persistence errors are logged; database writes are not atomic across accounts.
+- Gladiator tracks the dynamic glass shell and original locations by match, checks available space/world height, protects owned glass from block break and explosions, blocks arena block placement and restores the survivor to that player's own origin. Shutdown removes owned glass. The old 2400/4800-tick Wither/timeout timing remains. Crash recovery of dynamic arena blocks has not been implemented.
+- X1 and Sumo return to their respective waiting areas after respawn, and kit resets/disconnects route through cleanup. Because region-safe multi-player/world mutation is not certified, new rounds in these three modes are explicitly restricted to Paper. Synchronous match teleports can load chunks and should be profiled.
+- RoundRegistryTest exercises reservation, countdown, opponent validation, concurrent completion and stale callback rejection. CI compiles only independent Java classes, not Bukkit integration.
