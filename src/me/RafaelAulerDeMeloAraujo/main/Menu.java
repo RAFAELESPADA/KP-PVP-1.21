@@ -46,6 +46,7 @@ import me.RafaelAulerDeMeloAraujo.SpecialAbility.API;
 /*     */ import me.RafaelAulerDeMeloAraujo.SpecialAbility.Deshfire;
 import me.RafaelAulerDeMeloAraujo.SpecialAbility.Gladiator;
 /*     */ import me.RafaelAulerDeMeloAraujo.SpecialAbility.Habilidade;
+import me.RafaelAulerDeMeloAraujo.SpecialAbility.Phantom;
 /*     */ import me.RafaelAulerDeMeloAraujo.SpecialAbility.Join;
 import me.RafaelAulerDeMeloAraujo.SpecialAbility.NewKitMenu;
 import me.RafaelAulerDeMeloAraujo.SpecialAbility.PlayerLevelUPEvent;
@@ -444,6 +445,8 @@ if (X1.inx1.contains(p)) {
 public void onLeave(PlayerQuitEvent e) {
     Player p = e.getPlayer();
     Join.cancelPendingLeave(p);
+    Phantom.finishFlightOnQuit(p);
+    Habilidade.clearTransientState(p);
     String name = p.getName();
 
     if (!Join.game.contains(name)) {
