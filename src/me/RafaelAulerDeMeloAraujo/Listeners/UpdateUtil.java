@@ -14,11 +14,23 @@ public final class UpdateUtil {
 
     private final JavaPlugin plugin;
     private final boolean enabled;
+    private final ConnectionFactory connections;
+
+    @FunctionalInterface
+    public interface ConnectionFactory {
+        URLConnection open() throws java.io.IOException;
+    }
     private volatile double newVersion;
 
     public UpdateUtil(JavaPlugin plugin, boolean enabled) {
-        this.plugin = plugin;
+        this(plugin, enabled, () -> URI.create(
+            "https://api.spigotmc.org/legacy/update.php?resource=50969").toURL().openConnection());
+    }
+
+    public UpdateUtil(JavaPlugin plugin, boolean enabled, ConnectionFactory connections) {
+        this.plugin = java.util.Objects.requireNonNull(plugin);
         this.enabled = enabled;
+        this.connections = java.util.Objects.requireNonNull(connections);
     }
 
     public UpdateState check() {
@@ -26,9 +38,7 @@ public final class UpdateUtil {
             return UpdateState.DISABLED;
         }
         try {
-            URLConnection connection = URI.create(
-                "https://api.spigotmc.org/legacy/update.php?resource=50969"
-            ).toURL().openConnection();
+            URLConnection connection = connections.open();
             connection.setConnectTimeout(3000);
             connection.setReadTimeout(3000);
             try (BufferedReader reader = new BufferedReader(
