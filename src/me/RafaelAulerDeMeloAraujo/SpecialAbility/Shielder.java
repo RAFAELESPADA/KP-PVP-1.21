@@ -75,8 +75,8 @@ import org.bukkit.enchantments.Enchantment;
 /* 64 */       p.getInventory().setChestplate(peitoral0);
 /* 65 */       p.getInventory().setLeggings(calca0);
 /* 66 */       p.getInventory().setBoots(Bota0);
-/* 67 */       Habilidade.setAbility(p, "Basic");
-/* 68 */       p.sendMessage(String.valueOf(this.main.getConfig().getString("Prefix").replace("&", "§")) + this.main.getConfig().getString("Message.Kit").replaceAll("%kit%", "Basic").replace("&", "§"));
+/* 67 */       Habilidade.setAbility(p, "Shielder");
+/* 68 */       p.sendMessage(String.valueOf(this.main.getConfig().getString("Prefix").replace("&", "§")) + this.main.getConfig().getString("Message.Kit").replaceAll("%kit%", "Shielder").replace("&", "§"));
 /*    */       API.give(p);
 RTP.TeleportArenaRandom(p);
 /* 70 */       p.getInventory().addItem(new ItemStack[] { dima });
@@ -86,7 +86,7 @@ RTP.TeleportArenaRandom(p);
 /*    */ 
 /* 75 */       for (int i = 0; i <= 34; i++) {
 /* 76 */         p.getInventory().addItem(new ItemStack[] { sopa });
-/* 77 */         me.RafaelAulerDeMeloAraujo.TitleAPI.TitleAPI.sendTitle(p, Integer.valueOf(20), Integer.valueOf(60), Integer.valueOf(20), this.main.getConfig().getString("Title.KitTitle"), this.main.getConfig().getString("Title.KitSubTitle").replaceAll("%kit%", "Basic"));
+/* 77 */         me.RafaelAulerDeMeloAraujo.TitleAPI.TitleAPI.sendTitle(p, Integer.valueOf(20), Integer.valueOf(60), Integer.valueOf(20), this.main.getConfig().getString("Title.KitTitle"), this.main.getConfig().getString("Title.KitSubTitle").replaceAll("%kit%", "Shielder"));
 /*    */       }
 /*    */     }
 /*    */     
