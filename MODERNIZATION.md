@@ -123,3 +123,15 @@ Measured source snapshot: 9440fb19ce58fc001bb580c1ed3497c9c558bda0 plus Cooldown
 The CI artifact named offline-validation contains source, public dependencies and test/coverage tools, but not private KP-Core. Extract it and run `bash offline-coverage.sh /path/to/KP-CORE-v5.2.jar`. The script validates the hash, compiles the whole source, executes tests, produces reports and fails when the coverage requirement is unmet. No classes were excluded from the coverage denominator.
 
 Largest uncovered classes: Kits (824 lines), TrainingArea (764), Menu (487), Main (446), Join (377), X1 (301), Sumo (286), CrateInventory (247), Streak (196), API (151). Cover their actual behavior and failure paths with meaningful unit and integration tests. The current suite passes, but the 100% gate fails; live Paper/Folia multiplayer and database testing are still outstanding. Do not equate test success, configured target, or source-check workflow success with achieved coverage.
+
+## Measured coverage milestone: 10% exceeded
+Added 34 parameterized JUnit kit-selection cases covering 14 legacy Kits commands and 20 dedicated executors. They assert that selection outside KitPvP does not clear the inventory or register an ability, and that valid selection registers the expected kit and delivers equipment. Paper registries, inventories and external side effects are simulated using Mockito; this is not a live-server integration test. The tests exposed Shielder incorrectly registering as Basic; the kit identity and feedback were corrected.
+
+Local Java 21 + actual dependencies + JaCoCo 0.8.13, no production class exclusions:
+- 61/61 JUnit tests passed, 0 failures.
+- Lines: 1,879 / 10,722 = 17.52% (8,843 remaining).
+- Branches: 544 / 4,878 = 11.15%.
+- Instructions: 11,024 / 54,967 = 20.06%.
+- Kits.java: 586 / 824 lines covered (71.12%).
+- Previous line coverage 3.91%; improvement 13.62 percentage points using unrounded ratios.
+The requested interim milestone of 10% is exceeded. The ultimate 100% gate remains unmet. Measured snapshot: offline-validation at 9440fb19ce58fc001bb580c1ed3497c9c558bda0, plus Cooldown decoupling and the Shielder fix and KitSelectionTest through commit 768bd8ce5b2a40b3cc14f884ee4846e20d9c5bff. Reports are generated from the local compiled classes; no live multiplayer certification is claimed.
