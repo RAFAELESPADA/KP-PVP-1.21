@@ -12,7 +12,7 @@ import net.wavemc.core.util.WaveCooldownAPI;
 public class CooldownStartEvent extends CooldownEvent implements Cancellable {
 
     public CooldownStartEvent(Player player, WaveCooldownAPI cooldown) {
-        super();
+        super(player, cooldown);
     }
 
     private boolean cancelled;
