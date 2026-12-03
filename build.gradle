@@ -160,3 +160,18 @@ tasks.register('resolvePublicDependencies', Copy) {
     into layout.buildDirectory.dir('public-dependencies')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
+
+configurations {
+    offlineTestTools { canBeResolved = true; canBeConsumed = false }
+}
+dependencies {
+    offlineTestTools 'org.junit.platform:junit-platform-console-standalone:1.11.4'
+    offlineTestTools 'org.mockito:mockito-core:5.15.2'
+    offlineTestTools 'org.jacoco:org.jacoco.agent:0.8.13:runtime'
+    offlineTestTools 'org.jacoco:org.jacoco.cli:0.8.13:nodeps'
+}
+tasks.register('resolveOfflineTestTools', Copy) {
+    from configurations.offlineTestTools
+    into layout.buildDirectory.dir('offline-test-tools')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
