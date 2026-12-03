@@ -1,0 +1,37 @@
+name: Prepare offline coverage kit
+on:
+  push:
+    paths:
+      - .github/workflows/coverage-kit.yml
+      - build.gradle
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Resolve public testing tools
+        run: gradle --no-daemon resolveOfflineTestTools
+      - name: Assemble offline source kit (no private dependencies)
+        run: |
+          mkdir -p build/coverage-kit
+          cp -r src tests build/coverage-kit/
+          cp plugin.yml config.yml settings.yml messages.yml kits.yml 1v1.yml dependencies.sha256 build.gradle settings.gradle build/coverage-kit/
+          cp -r build/offline-test-tools build/coverage-kit/
+          git rev-parse HEAD > build/coverage-kit/COMMIT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-coverage-kit
+          path: build/coverage-kit/
+          retention-days: 3
+          if-no-files-found: error
