@@ -4,11 +4,13 @@ on:
     paths:
       - build.gradle
       - settings.gradle
+      - tests/**
       - .github/workflows/public-dependencies.yml
   pull_request:
     paths:
       - build.gradle
       - settings.gradle
+      - tests/**
       - .github/workflows/public-dependencies.yml
   workflow_dispatch:
 permissions:
