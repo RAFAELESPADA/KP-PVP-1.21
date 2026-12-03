@@ -12,7 +12,7 @@ import net.wavemc.core.util.WaveCooldownAPI;
 	public class CooldownFinishEvent extends CooldownEvent {
 
 	    public CooldownFinishEvent(Player player, WaveCooldownAPI cooldown) {
-	        super();
+	        super(player, cooldown);
 	    }
 
 	    private static final HandlerList handlers = new HandlerList();
