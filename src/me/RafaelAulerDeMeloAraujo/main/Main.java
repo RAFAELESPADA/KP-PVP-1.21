@@ -592,7 +592,7 @@ this.pm.registerEvents(new StatusGUI(), this);
 this.pm.registerEvents(new Resouper(), this);
 this.pm.registerEvents(new Fireman(), this);
 this.pm.registerEvents(new Monk(), this);
-if (Main.getInstace().!getConfig().getBoolean("DisableCombatLog", false)) {
+if (!Main.getInstace().getConfig().getBoolean("DisableCombatLog", false)) {
 	this.pm.registerEvents(new CombatLog(), this);	
 }
 this.pm.registerEvents(new PlaceEvent(), this);
