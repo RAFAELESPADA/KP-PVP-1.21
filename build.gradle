@@ -172,6 +172,7 @@ dependencies {
 tasks.register('prepareOfflineValidation', Sync) {
     into layout.buildDirectory.dir('offline-validation')
     from('src') { into 'src' }
+    from('scripts/offline-coverage.sh')
     from('tests') { into 'tests' }
     from(configurations.publicApis) { into 'deps' }
     from(configurations.annotationProcessor) { into 'deps' }
