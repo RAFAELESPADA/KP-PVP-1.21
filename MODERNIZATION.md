@@ -104,3 +104,22 @@ The supplied KP-CORE-v5.2.jar remains local: copy it to libs/ and run `gradle cl
 - Resolved conflicting strict runtime constraints between WorldGuard and WorldEdit by declaring their Bukkit and core APIs nontransitive; Paper supplies shared server libraries. GitHub public dependency resolution run 46998649255 passed.
 - Public JARs are now exported as a short-lived CI artifact; private KPCore remains local. Full build, execution of the new dependency-backed tests and measured 93% coverage still require an environment with both KPCore and resolved APIs. The independent source-check workflow does not measure full coverage.
 - Run `gradle clean verifyRelease -PrequireDependencyLock` with KP-CORE-v5.2.jar in libs/. Inspect build/reports/jacoco/test/html/index.html and the XML/CSV report to prioritize uncovered gameplay branches. Do not publish a release until compilation and the coverage gate pass.
+
+## Whole-project validation and 100% coverage target
+
+The JaCoCo release verification now requires **100% line coverage** (minimum = 1.0), superseding 93%. This is not the current coverage.
+
+For the first time in this modernization, the entire source was compiled locally with the supplied KP-CORE-v5.2.jar (verified SHA-256), Java 21, and real public Maven dependencies downloaded through GitHub Actions. Compilation identified and fixed an invalid negation expression in Main.java and incorrect superclass constructor calls in CooldownStartEvent and CooldownFinishEvent. Cooldown no longer inherits the unrelated legacy API static initialization. Added tests for combat isolation, projectiles, cooldown events, update checker responses/timeouts, and pending return locations.
+
+Measured locally using JUnit Platform 1.11.4 and JaCoCo 0.8.13, with all project class files in the report:
+- 165 Java source files; 191 analyzed compiled classes.
+- 27 JUnit tests passed, 0 failed. These include the seven standalone regression groups with 533 checks.
+- Line coverage: 419 / 10,722 = **3.91%** (10,303 lines not covered).
+- Branch coverage: 244 / 4,878 = 5.00%.
+- Instruction coverage: 3,204 / 54,967 = 5.83%.
+
+Measured source snapshot: 9440fb19ce58fc001bb580c1ed3497c9c558bda0 plus Cooldown source change 76ddcb8512510f726ffb5294db4d87fd797cc516. The previous measured baseline before the new tests was 274 / 10,719 lines (2.56%), 20 JUnit tests passed.
+
+The CI artifact named offline-validation contains source, public dependencies and test/coverage tools, but not private KP-Core. Extract it and run `bash offline-coverage.sh /path/to/KP-CORE-v5.2.jar`. The script validates the hash, compiles the whole source, executes tests, produces reports and fails when the coverage requirement is unmet. No classes were excluded from the coverage denominator.
+
+Largest uncovered classes: Kits (824 lines), TrainingArea (764), Menu (487), Main (446), Join (377), X1 (301), Sumo (286), CrateInventory (247), Streak (196), API (151). Cover their actual behavior and failure paths with meaningful unit and integration tests. The current suite passes, but the 100% gate fails; live Paper/Folia multiplayer and database testing are still outstanding. Do not equate test success, configured target, or source-check workflow success with achieved coverage.
