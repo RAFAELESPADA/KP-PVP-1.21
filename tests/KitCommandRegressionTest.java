@@ -72,4 +72,12 @@ class KitCommandRegressionTest {
             verify(inv,atLeastOnce()).clear();
         }
     }
+    @ParameterizedTest(name="already selected: {0}") @MethodSource("kits") void alreadySelected(String label,String type,String name) throws Exception {
+        var meta=mock(LeatherArmorMeta.class); Join.game.add(player.getName()); Habilidade.setAbility(player,"Existing");
+        try(var items=mockConstruction(ItemStack.class,(item,ctx)->when(item.getItemMeta()).thenReturn(meta));var bukkit=mockStatic(Bukkit.class)) {
+            bukkit.when(Bukkit::getUnsafe).thenReturn(mock(UnsafeValues.class));
+            executor(type).onCommand(player,command(label),label,new String[0]);
+            assertEquals("Existing",Habilidade.getAbility(player)); verify(inv,never()).clear();
+        }
+    }
 }
