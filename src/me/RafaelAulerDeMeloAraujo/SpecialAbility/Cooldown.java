@@ -3,7 +3,7 @@ package me.RafaelAulerDeMeloAraujo.SpecialAbility;
 import java.util.UUID;
 import org.bukkit.entity.Player;
 
-public final class Cooldown extends API {
+public final class Cooldown {
     private static final CooldownRegistry<UUID> REGISTRY = new CooldownRegistry<>(System::nanoTime);
 
     public static void add(Player player, int seconds) {
