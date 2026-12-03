@@ -1,38 +1,19 @@
-/*    */ package me.RafaelAulerDeMeloAraujo.main;
-import org.bukkit.Bukkit;
-import org.bukkit.World;
-/*    */ 
-/*    */ import org.bukkit.entity.Player;
-/*    */ import org.bukkit.event.EventHandler;
-/*    */ import org.bukkit.event.Listener;
+package me.RafaelAulerDeMeloAraujo.main;
 
-/*    */ import org.bukkit.event.entity.FoodLevelChangeEvent;
-
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
 import me.RafaelAulerDeMeloAraujo.SpecialAbility.Join;
 
-/*    */ 
-/*    */ public class NoHunger implements Listener
-/*    */ {
-	  
-/*    */   
-/*    */   
-/*    */   @EventHandler
-/*    */   public void onFall(FoodLevelChangeEvent e) {
-/*    */   
-	if (!(e.getEntity() instanceof Player)) {
-        return;
+public class NoHunger implements Listener {
+    @EventHandler(ignoreCancelled = true)
+    public void onFall(FoodLevelChangeEvent event) {
+        if (event.isCancelled() || !(event.getEntity() instanceof Player player)) return;
+        if (!Join.game.contains(player.getName())) return;
+        if (GameplayRules.preventHunger(true,
+                Main.getInstance().getConfig().getBoolean("DisableHungerOnKitPvP"))) {
+            event.setCancelled(true);
+        }
     }
-	Player p = (Player) e.getEntity();
-	if (!(Join.game.contains(p.getName()) || !Main.getInstace().getConfig().getString("DisableHungerOnKitPvP").equalsIgnoreCase("true"))) {
-		return;
-	}
-	else if (!e.isCancelled()) {
-      e.setCancelled(true);
-      
-	}
 }
-}
-
-
-
-

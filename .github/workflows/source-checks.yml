@@ -16,7 +16,7 @@ jobs:
       - name: Compile and run standalone regression tests
         run: |
           mkdir -p build/source-checks
-          javac --release 21 -d build/source-checks src/me/RafaelAulerDeMeloAraujo/Listeners/BuildVersion.java src/me/RafaelAulerDeMeloAraujo/SpecialAbility/CooldownRegistry.java src/me/RafaelAulerDeMeloAraujo/main/ShopCatalog.java tests/BuildVersionTest.java tests/ModernizationTest.java src/me/RafaelAulerDeMeloAraujo/SpecialAbility/AbilityRegistry.java tests/AbilityRegistryTest.java src/me/RafaelAulerDeMeloAraujo/session/ReturnLocationStore.java src/me/RafaelAulerDeMeloAraujo/SpecialAbility/ActivationRegistry.java tests/SessionPersistenceTest.java src/me/RafaelAulerDeMeloAraujo/X1/RoundRegistry.java tests/RoundRegistryTest.java src/me/RafaelAulerDeMeloAraujo/SpecialAbility/KitMenuCatalog.java src/me/RafaelAulerDeMeloAraujo/ScoreboardManager/LevelMath.java tests/PresentationLogicTest.java tests/RegistryEdgeCasesTest.java
+          javac --release 21 -d build/source-checks src/me/RafaelAulerDeMeloAraujo/Listeners/BuildVersion.java src/me/RafaelAulerDeMeloAraujo/SpecialAbility/CooldownRegistry.java src/me/RafaelAulerDeMeloAraujo/main/ShopCatalog.java tests/BuildVersionTest.java tests/ModernizationTest.java src/me/RafaelAulerDeMeloAraujo/SpecialAbility/AbilityRegistry.java tests/AbilityRegistryTest.java src/me/RafaelAulerDeMeloAraujo/session/ReturnLocationStore.java src/me/RafaelAulerDeMeloAraujo/SpecialAbility/ActivationRegistry.java tests/SessionPersistenceTest.java src/me/RafaelAulerDeMeloAraujo/X1/RoundRegistry.java tests/RoundRegistryTest.java src/me/RafaelAulerDeMeloAraujo/SpecialAbility/KitMenuCatalog.java src/me/RafaelAulerDeMeloAraujo/ScoreboardManager/LevelMath.java tests/PresentationLogicTest.java tests/RegistryEdgeCasesTest.java src/me/RafaelAulerDeMeloAraujo/main/GameplayRules.java tests/GameplayRulesTest.java
           java -cp build/source-checks BuildVersionTest
           java -cp build/source-checks ModernizationTest
           java -cp build/source-checks AbilityRegistryTest
@@ -24,3 +24,4 @@ jobs:
           java -cp build/source-checks RoundRegistryTest
           java -cp build/source-checks PresentationLogicTest
           java -cp build/source-checks RegistryEdgeCasesTest
+          java -cp build/source-checks GameplayRulesTest
