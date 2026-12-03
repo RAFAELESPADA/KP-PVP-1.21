@@ -104,3 +104,9 @@ The supplied KP-CORE-v5.2.jar remains local: copy it to libs/ and run `gradle cl
 - Resolved conflicting strict runtime constraints between WorldGuard and WorldEdit by declaring their Bukkit and core APIs nontransitive; Paper supplies shared server libraries. GitHub public dependency resolution run 46998649255 passed.
 - Public JARs are now exported as a short-lived CI artifact; private KPCore remains local. Full build, execution of the new dependency-backed tests and measured 93% coverage still require an environment with both KPCore and resolved APIs. The independent source-check workflow does not measure full coverage.
 - Run `gradle clean verifyRelease -PrequireDependencyLock` with KP-CORE-v5.2.jar in libs/. Inspect build/reports/jacoco/test/html/index.html and the XML/CSV report to prioritize uncovered gameplay branches. Do not publish a release until compilation and the coverage gate pass.
+
+## Gameplay regression pass
+- Exact command-label matching replaces substring matching. Blacklisted unqualified commands also block namespaced forms; whitelist entries must explicitly include namespaced aliases. Blacklist takes precedence and bypass permissions remain unchanged. Custom argument-specific entries should be reviewed because matching is by command label.
+- Hunger cancellation is limited to KitPvP sessions and the enabled setting.
+- Soup healing uses the configured KeepBowl key, right-click and the actual interaction hand, preserves the other hand, handles custom max health and consumes only one soup.
+- Added independent gameplay policy regression tests to CI and JUnit. These do not certify Bukkit event handling or whole-project coverage. Validate both hands, stacked custom soups, command aliases and hunger in a Paper staging server. The 93% JaCoCo gate remains unchanged.
