@@ -140,7 +140,7 @@ tasks.named('jacocoTestCoverageVerification') {
             limit {
                 counter = 'LINE'
                 value = 'COVEREDRATIO'
-                minimum = 0.93
+                minimum = 1.0
             }
         }
     }
@@ -158,5 +158,25 @@ tasks.register('resolvePublicDependencies', Copy) {
     from configurations.publicApis
     from configurations.annotationProcessor
     into layout.buildDirectory.dir('public-dependencies')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+configurations {
+    offlineTools { canBeResolved = true; canBeConsumed = false }
+}
+dependencies {
+    offlineTools 'org.junit.platform:junit-platform-console-standalone:1.11.4'
+    offlineTools 'org.jacoco:org.jacoco.agent:0.8.13:runtime'
+    offlineTools 'org.jacoco:org.jacoco.cli:0.8.13:nodeps'
+}
+tasks.register('prepareOfflineValidation', Sync) {
+    into layout.buildDirectory.dir('offline-validation')
+    from('src') { into 'src' }
+    from('tests') { into 'tests' }
+    from(configurations.publicApis) { into 'deps' }
+    from(configurations.annotationProcessor) { into 'deps' }
+    from(configurations.testRuntimeClasspath) { into 'deps'; exclude 'KP-CORE-v5.2.jar' }
+    from(configurations.offlineTools) { into 'tools' }
+    from('plugin.yml', 'config.yml', '1v1.yml', 'settings.yml', 'messages.yml', 'kits.yml', 'dependencies.sha256')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
